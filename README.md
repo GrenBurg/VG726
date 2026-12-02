@@ -1,6 +1,6 @@
 # VG726
 
-Klein platform met een startpagina en zeven onderdelen:
+Klein platform met een startpagina en negen onderdelen:
 
 | Map | Wat |
 |---|---|
@@ -17,6 +17,8 @@ Klein platform met een startpagina en zeven onderdelen:
 | `downloads/drukwerken/` | Drukwerken: Das neue Soldaten-Liederbuch: losse bladzijden en een printbestand (2 A6-boekjes per A4) |
 | `downloads/kaarten/` | Kaarten: kaartbladen in Meßtischblatt-stijl als PDF (Wilp, Haaksbergen) |
 | `tarntafel/` | Tarntafel-generator: codetabel voor het Funksprechverkehr naar het systeem van de Tarntafel J.R. 726 (1942), af te drukken als PDF, met Excel-sleutel |
+| `maps/` | Oud adres van de kaarten; stuurt door naar `downloads/kaarten/` |
+| `tools/` | Gereedschap, geen onderdeel van de site: `messtischblatt/` maakt de kaartbladen, `controle/` test de hele site |
 
 Alles is statische HTML en draait op GitHub Pages: **Settings → Pages → Deploy from a branch → `main` / root**.
 De site staat daarna op `https://grenburg.github.io/VG726/`.
@@ -52,3 +54,23 @@ De quiz heeft oefenmodules per onderdeel en een examen van 35 vragen (5 per onde
 4. Zet de Web-app-URL (eindigt op `/exec`) in `quiz/highscore-adres.js`.
 
 Beheren: de scores staan in het tabblad "Highscores"; een regel wissen haalt iemand van de lijst. De lijst toont per naam de beste score.
+
+## Controle
+
+Bij elke push test GitHub automatisch de hele site (tabblad **Actions** → *Controle*). Elke pagina wordt geopend in het Nederlands, Duits en Engels, op een groot scherm en op een telefoon, en de quiz en Melden oefenen worden doorgeklikt. Een rood kruisje betekent dat er iets mis is; de uitleg staat in het verslag:
+
+- JavaScript-fouten
+- bestanden of links binnen de site die niet bestaan
+- tekst zonder Duitse of Engelse vertaling
+- pagina's die op een telefoon breder zijn dan het scherm
+
+Teksten die bewust Duits of onvertaald blijven (zoals de Setboek en de Funkgerät, of winkelnamen) staan in `tools/controle/bewust-onvertaald.json`. Komt er een nieuw onderdeel bij, zet het dan ook in de lijst `PAGINAS` bovenin `tools/controle/controle.js`.
+
+Zelf draaien (Node 18 of nieuwer):
+
+```
+cd tools/controle
+npm install
+npx playwright install chromium
+node controle.js
+```

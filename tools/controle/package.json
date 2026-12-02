@@ -1,0 +1,7 @@
+{
+  "name": "vg726-controle",
+  "private": true,
+  "description": "Automatische controle van de VG726-site",
+  "scripts": { "controle": "node controle.js" },
+  "dependencies": { "playwright": "1.49.1" }
+}
