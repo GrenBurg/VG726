@@ -88,7 +88,9 @@ function bewustOnvertaald(pagina, tekst) {
       pg.on('pageerror', e => meld(waar, 'JavaScript-fout: ' + e.message.split('\n')[0]));
       pg.on('response', r => { if (r.url().startsWith(BASIS) && r.status() >= 400) meld(waar, `${r.status()} voor ${r.url().slice(BASIS.length - 1)}`); });
       try {
-        await pg.goto(BASIS + pagina, { waitUntil: 'networkidle', timeout: 30000 });
+        await pg.goto(BASIS + pagina, { waitUntil: 'load', timeout: 30000 });
+        // niet wachten tot het netwerk stil is: kaarttegels en live verbindingen houden nooit op
+        await pg.waitForTimeout(1500);
       } catch (e) { meld(waar, 'pagina laadt niet: ' + e.message.split('\n')[0]); await pg.close(); continue; }
       if (scherm.naam === 'groot scherm' && DOORKLIKKEN[pagina]) {
         try { await DOORKLIKKEN[pagina](pg); } catch (e) { meld(waar, 'doorklikken mislukt: ' + e.message.split('\n')[0]); }
