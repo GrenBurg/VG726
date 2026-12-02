@@ -123,12 +123,14 @@ function bewustOnvertaald(pagina, tekst) {
     if (st !== 200) meld('/' + pagina, `link naar ${url.slice(BASIS.length - 1)} werkt niet (${st})`);
   }
 
-  await browser.close(); srv.close();
+  await browser.close(); srv.closeAllConnections(); srv.close();
   const uniek = [...new Set(problemen)];
   if (uniek.length) {
     console.log(`\n✗ ${uniek.length} probleem/problemen gevonden:\n`);
     for (const p of uniek) console.log('  - ' + p);
     process.exit(1);
   }
+  // expliciet stoppen: open verbindingen houden Node anders in leven
   console.log(`✓ Alles in orde: ${PAGINAS.length} pagina's × ${TALEN.length} talen × ${SCHERMEN.length} schermen, ${gecontroleerd.size} interne links.`);
+  process.exit(0);
 })();
