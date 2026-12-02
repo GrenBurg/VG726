@@ -1,0 +1,115 @@
+/* VG726 — gedeelde huisstijl "Feldgrau"
+ *
+ * Donker veldgrijs met crèmekleurige tekst en goud als accent. Formulieren,
+ * kaarten en tekeningen blijven licht, als papier op een donkere ondergrond.
+ * Wordt geladen ná de eigen <style> van een pagina en zet de kleuren eroverheen.
+ *
+ * In de <head>, na de eigen <style>:   <link rel="stylesheet" href="../huisstijl.css">
+ * En op <body> twee klassen: "hs" plus het soort pagina:
+ *   hs-blad        startpagina, downloads, infobladen, kaarten, drukwerken, quiz, melden, tarntafel
+ *   hs-uitrusting  uitrustingsgids
+ *   hs-reibert     Reibert Online
+ *   hs-carpool     carpoolkaart
+ *
+ * Kleuren aanpassen: alleen hieronder in :root.
+ */
+:root{
+  --g-grond:#3b3f36;   /* achtergrond */
+  --g-kaart:#474c41;   /* vlakken en kaarten */
+  --g-hover:#51574a;
+  --g-diep:#30342c;    /* invoervelden, knoppen */
+  --g-tekst:#e9e2cc;
+  --g-zacht:#b9b39c;
+  --g-lijn:#6b6f5e;
+  --g-goud:#c9a24a;
+  --g-goud-zacht:rgba(201,162,74,.14);
+  --g-rood:#e08a7a;    /* fout, waarschuwing */
+  --g-groen:#a9c98a;   /* goed */
+  /* papier: voor formulieren, tekeningen en afbeeldingen */
+  --g-papier:#e9e2cc; --g-papier-inkt:#24231d; --g-papier-zacht:#625c4a; --g-papier-lijn:#a99d7c;
+}
+
+/* ============ alle pagina's ============ */
+html:has(body.hs){background:var(--g-grond);color-scheme:dark}
+body.hs{background-color:var(--g-grond);color:var(--g-tekst);
+  background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:4px 4px}
+.hs .vg-lang button[aria-pressed="true"]{border-color:var(--g-tekst)}
+.hs ::selection{background:var(--g-goud);color:var(--g-grond)}
+
+/* papier-eiland: houdt de lichte kleuren binnen dit blok */
+.hs .papier,.hs-blad .block,.hs-blad .page{
+  --paper:var(--g-papier); --card:var(--g-papier); --ink:var(--g-papier-inkt); --muted:var(--g-papier-zacht);
+  --line:var(--g-papier-lijn); --accent:#8e2316; color:var(--g-papier-inkt)}
+
+/* ============ hs-blad ============ */
+.hs-blad{
+  --paper:var(--g-grond); --card:var(--g-kaart); --ink:var(--g-tekst); --muted:var(--g-zacht);
+  --line:var(--g-lijn); --accent:var(--g-goud); --soft:var(--g-goud-zacht);
+  --ok:var(--g-groen); --okbg:#3f4a33; --bad:var(--g-rood); --badbg:#5a3a33; --warn:#e3c16f}
+.hs-blad header{border-bottom-color:var(--g-goud)}
+.hs-blad .logo{filter:invert(.9) sepia(.3)}
+.hs-blad a.item:hover,.hs-blad a.item:focus-visible,.hs-blad .cat:hover,.hs-blad .cat:focus-visible,
+.hs-blad .opt:hover:not([disabled]),.hs-blad .opt:focus-visible{background:var(--g-hover)}
+.hs-blad .opt.sel,.hs-blad .opt.sel:hover:not([disabled]){background:#5c5640}
+.hs-blad .dc{background:var(--g-goud)}
+.hs-blad .dc svg{fill:var(--g-grond)}
+.hs-blad .tab[aria-selected=true] .n{color:#8e2316}
+.hs-blad .tab[aria-selected=true].done::after{color:#3d5a2a}
+.hs-blad input[type=text],.hs-blad input[type=number],.hs-blad input[type=search],.hs-blad textarea,.hs-blad select,.hs-blad .submit input{
+  background:var(--g-diep);color:var(--g-tekst);border-color:var(--g-lijn)}
+.hs-blad .block input,.hs-blad .block textarea{background:transparent;color:var(--g-papier-inkt)}
+.hs-blad .block textarea:focus,.hs-blad .block input:focus{background:#fffbea}
+.hs-blad .model .block{background:#efe9d2}
+.hs-blad .sheet img,.hs-blad .sheet .portrait{background:var(--g-papier)}
+
+/* ============ hs-uitrusting ============ */
+.hs-uitrusting{
+  --paper:var(--g-grond); --paper2:var(--g-diep); --card:var(--g-kaart); --ink:var(--g-tekst); --muted:var(--g-zacht);
+  --rule:var(--g-lijn); --accent:var(--g-goud); --accent-soft:var(--g-goud-zacht); --ok:var(--g-groen)}
+.hs-uitrusting header{border-bottom-color:var(--g-goud)}
+.hs-uitrusting .btn:hover{background:var(--g-goud)}
+.hs-uitrusting .chip.sel{background:var(--g-goud);border-color:var(--g-goud);color:var(--g-grond)}
+.hs-uitrusting .buy{background:var(--g-diep)}
+.hs-uitrusting .overleg,.hs-uitrusting .legal{color:var(--g-rood)}
+/* de schets is een tekening met donkere lijnen: op een papieren plaat */
+.hs-uitrusting .stage .face{background:var(--g-papier);box-shadow:0 0 0 1px var(--g-lijn),4px 4px 0 rgba(0,0,0,.25)}
+
+/* ============ hs-reibert ============ */
+.hs-reibert{
+  --paper:var(--g-grond); --sheet:var(--g-kaart); --ink:var(--g-tekst); --muted:var(--g-zacht);
+  --feldgrau:var(--g-goud); --warn:var(--g-rood); --rule:var(--g-lijn); --info-bg:var(--g-hover); --warn-bg:#5a3a33}
+.hs-reibert header.top{border-bottom-color:var(--g-goud)}
+.hs-reibert .search input{background:var(--g-diep);color:var(--g-tekst);border-color:var(--g-lijn)}
+.hs-reibert nav.side a[aria-current="page"]{background:var(--g-goud);color:var(--g-grond)}
+.hs-reibert .results mark,.hs-reibert article mark.hit{background:var(--g-goud);color:var(--g-grond)}
+/* tekeningen (handsignalen, rangen, zeichen) hebben donkere lijnen: op papier */
+.hs-reibert article img{background:var(--g-papier);padding:4px;border-radius:2px}
+
+/* ============ hs-carpool ============ */
+/* --ink en --muted blijven donker: de plaatsnamen op de kaart gebruiken ze */
+.hs-carpool{--bg:var(--g-grond); --line:var(--g-lijn); color:var(--g-tekst)}
+.hs-carpool header .sub,.hs-carpool header .home,.hs-carpool footer,.hs-carpool aside .p,.hs-carpool .field>label,
+.hs-carpool .note,.hs-carpool #tripinfo .none,.hs-carpool #tripinfo li .r,.hs-carpool .sug li small{color:var(--g-zacht)}
+.hs-carpool header{color:var(--g-tekst);border-bottom:2px solid var(--g-goud)}
+.hs-carpool header .home:hover{color:var(--g-goud)}
+.hs-carpool .wrap{border-top:0}
+.hs-carpool aside,.hs-carpool .search,.hs-carpool .trip{background:var(--g-kaart);color:var(--g-tekst)}
+.hs-carpool .trip{background:var(--g-diep)}
+.hs-carpool .trip input[type=search],.hs-carpool .trip select,.hs-carpool .search input,
+.hs-carpool .btn,.hs-carpool .chip,.hs-carpool .sug,.hs-carpool #tripinfo .sum{
+  background:var(--g-grond);color:var(--g-tekst);border-color:var(--g-lijn)}
+.hs-carpool .btn.on,.hs-carpool .views button.on{background:var(--g-goud);color:var(--g-grond);border-color:var(--g-goud)}
+.hs-carpool .ctrl button,.hs-carpool .views button{background:var(--g-kaart);color:var(--g-tekst);border-color:var(--g-lijn)}
+.hs-carpool li,.hs-carpool #list li,.hs-carpool #tripinfo li,.hs-carpool .sug li{border-bottom-color:var(--g-lijn)}
+.hs-carpool #list li:hover,.hs-carpool .sug li:hover,.hs-carpool .sug li.act{background:var(--g-hover)}
+.hs-carpool #list li.sel{background:var(--g-goud-zacht);box-shadow:inset 4px 0 0 var(--g-goud)}
+.hs-carpool li .p .t{color:var(--g-tekst)}
+.hs-carpool .chip button{color:var(--g-zacht)}
+.hs-carpool .hint{background:var(--g-goud);color:var(--g-grond)}
+
+/* ============ afdrukken: gewoon zwart op wit ============ */
+@media print{
+  html:has(body.hs),body.hs{background:#fff!important;color:#000!important}
+  .hs-blad{--paper:#fff; --card:#fff; --ink:#24231d; --muted:#625c4a; --line:#a99d7c; --accent:#8e2316}
+  .hs-blad .logo{filter:none}
+}
