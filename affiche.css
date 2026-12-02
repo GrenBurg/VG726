@@ -113,10 +113,21 @@ body.affiche{font-family:var(--a-tekst);background-color:var(--a-papier);
 .affiche-carpool .wrap{border-top:0}
 .affiche-carpool aside,.affiche-carpool .search{background:var(--a-kaart)}
 .affiche-carpool aside{border-left:2px solid var(--a-inkt)}
-.affiche-carpool li{border-bottom-color:var(--a-lijn-licht);font-family:var(--a-tekst)}
-.affiche-carpool li:hover{background:var(--a-hover)}
-.affiche-carpool li.sel{background:var(--a-rood-zacht);box-shadow:inset 6px 0 0 var(--a-rood)}
-.affiche-carpool .search input{border:2px solid var(--a-lijn);border-radius:0;background:var(--a-hover);font-family:var(--a-tekst)}
+.affiche-carpool li,.affiche-carpool #list li,.affiche-carpool #tripinfo li{border-bottom-color:var(--a-lijn-licht)}
+.affiche-carpool #list li:hover,.affiche-carpool .sug li:hover,.affiche-carpool .sug li.act{background:var(--a-hover)}
+.affiche-carpool #list li.sel{background:var(--a-rood-zacht);box-shadow:inset 6px 0 0 var(--a-rood)}
+.affiche-carpool .search input,.affiche-carpool .trip input[type=search],.affiche-carpool .trip select{
+  border:2px solid var(--a-lijn);border-radius:0;background:var(--a-hover);font-family:var(--a-tekst)}
+.affiche-carpool .trip{background:var(--a-papier);border-bottom:2px solid var(--a-inkt)}
+.affiche-carpool .trip h2,.affiche-carpool #tripinfo h3{font-family:var(--a-koppen);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.affiche-carpool .trip h2{font-size:17px}
+.affiche-carpool .btn,.affiche-carpool .chip,.affiche-carpool .sug,.affiche-carpool #tripinfo .sum{border:2px solid var(--a-lijn);border-radius:0;background:var(--a-kaart)}
+.affiche-carpool .btn{font-family:var(--a-koppen);font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.affiche-carpool .btn.on{background:var(--a-inkt);color:var(--a-kop-tekst);border-color:var(--a-inkt)}
+.affiche-carpool #tripinfo .sum{border-left:6px solid var(--me,var(--a-rood))}
+.affiche-carpool .hint{background:var(--a-inkt);border-radius:0;font-family:var(--a-tekst)}
+.affiche-carpool aside *{font-family:inherit}
+.affiche-carpool aside{font-family:var(--a-tekst)}
 .affiche-carpool .ctrl button,.affiche-carpool .views button{font-family:var(--a-koppen);border:2px solid var(--a-inkt);border-radius:0;background:var(--a-kaart)}
 .affiche-carpool .views button.on{background:var(--a-inkt);color:var(--a-kop-tekst)}
 .affiche-carpool footer{font-family:var(--a-tekst)}
