@@ -1,0 +1,64 @@
+/* VG726 — gedeelde stijl "Affiche"
+ *
+ * Wordt geladen ná de eigen <style> van een pagina en zet daar de huisstijl
+ * overheen: zandkleurig papier, zwarte kopbalk, rode accenten, vette koppen.
+ * Gebruikt door: startpagina, downloads (+ infobladen, kaarten, drukwerken),
+ * quiz, melden en tarntafel.
+ *
+ *   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Oswald:wght@500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
+ *   <link rel="stylesheet" href="../affiche.css">
+ */
+:root{
+  --paper:#d9c9a3; --card:#e8dcbc; --ink:#151515; --muted:#3e3a30;
+  --line:#3a352a; --accent:#a3151b; --soft:rgba(163,21,27,.1);
+  --hover:#efe5c9; --kop:#151515; --kop-tekst:#e8dcbc; --kop-zacht:#cbbd97; --kop-rood:#e0413f;
+  --koppen:"Oswald","Arial Narrow",sans-serif;
+  --titel:"Pirata One","UnifrakturMaguntia",serif;
+}
+body{font-family:"Libre Baskerville",Georgia,serif;font-size:15px;line-height:1.6;
+  background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1px)}
+
+/* ---------- kopbalk ---------- */
+header{background:var(--kop);color:var(--kop-tekst);border:0;padding:22px 14px 18px;
+  box-shadow:0 4px 0 var(--accent)}
+header .kicker,header .lead{color:var(--kop-zacht)}
+header .slogan{color:var(--kop-rood)}
+header .logo{filter:invert(1) sepia(.4)}
+h1{font-family:var(--titel);font-weight:400;letter-spacing:.01em}
+.home{color:var(--muted);font-weight:600}
+.home:hover,.home:focus-visible{color:var(--accent)}
+
+/* ---------- koppen in kaarten en blokken ---------- */
+.title,.cat b,.sit h2,.board h2,.block .head b,legend{
+  font-family:var(--koppen);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.title{font-size:22px}
+.cat b{font-size:19px}
+.cat.exam b{font-size:28px}
+.sit h2,.board h2{font-size:22px}
+.block .head b,legend{font-size:19px}
+.score{font-family:var(--titel)}
+.nr,.label,.kicker{font-weight:500}
+
+/* ---------- kaarten: dikke rand, rode balk links ---------- */
+a.item,.sheet,.cat,.qcard,.sit,fieldset,.welkom,.submit{
+  border:2px solid var(--ink);border-left:10px solid var(--accent)}
+a.item:hover,a.item:focus-visible,.cat:hover,.cat:focus-visible{background:var(--hover);border-left-color:var(--ink)}
+.cat.exam{border-top:2px solid var(--ink);background:var(--kop);color:var(--kop-tekst)}
+.cat.exam span{color:var(--kop-zacht)}
+.cat.exam .mono,.cat.exam small{color:var(--kop-rood)}
+.cat.exam:hover,.cat.exam:focus-visible{background:#2a2622}
+.ico{border:2px solid var(--ink);background:var(--accent)}
+.ico svg{stroke:#f3e9cf}
+
+/* ---------- knoppen ---------- */
+.btn,.dl{border-width:2px;font-weight:500}
+
+@media (max-width:420px){
+  .title{font-size:19px}
+}
+
+/* ---------- afdrukken: geen zwarte balk ---------- */
+@media print{
+  header{background:none;color:inherit;box-shadow:none}
+  header .logo{filter:none}
+}

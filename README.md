@@ -25,6 +25,10 @@ De site staat daarna op `https://grenburg.github.io/VG726/`.
 
 Een nieuw onderdeel toevoegen: maak een eigen map met een `index.html` en zet er een tegel voor in de startpagina.
 
+## Huisstijl
+
+De startpagina, de downloads, de quiz, Melden oefenen en de tarntafel delen de huisstijl *Affiche* uit `affiche.css`: zandkleurig papier, een zwarte kopbalk, rode accenten en vette koppen. Elke pagina heeft daarnaast nog een eigen `<style>` voor de opmaak van dat onderdeel; `affiche.css` wordt daarna geladen en zet de kleuren en lettertypen eroverheen. Kleuren aanpassen doe je op één plek: bovenin `affiche.css`. Een nieuwe pagina in deze stijl laadt de lettertypen en `affiche.css` zoals bovenin dat bestand staat.
+
 ## Funkgerät d2: online morsen
 
 GitHub Pages serveert alleen statische bestanden en kan dus geen tijdelijke Ably-toegangscode ophalen.
