@@ -1,64 +1,129 @@
-/* VG726 — gedeelde stijl "Affiche"
+/* VG726 — gedeelde huisstijl "Affiche"
  *
- * Wordt geladen ná de eigen <style> van een pagina en zet daar de huisstijl
- * overheen: zandkleurig papier, zwarte kopbalk, rode accenten, vette koppen.
- * Gebruikt door: startpagina, downloads (+ infobladen, kaarten, drukwerken),
- * quiz, melden en tarntafel.
+ * Zandkleurig papier, zwarte kopbalk, rode accenten, vette koppen.
+ * Wordt geladen ná de eigen <style> van een pagina en zet de huisstijl eroverheen.
  *
+ * In de <head>, na de eigen <style>:
  *   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Oswald:wght@500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
  *   <link rel="stylesheet" href="../affiche.css">
+ * En op <body> twee klassen: "affiche" plus het soort pagina:
+ *   affiche-blad        startpagina, downloads, infobladen, kaarten, drukwerken, quiz, melden, tarntafel
+ *   affiche-uitrusting  uitrustingsgids
+ *   affiche-reibert     Reibert Online
+ *   affiche-carpool     carpoolkaart
+ *
+ * Kleuren en lettertypen aanpassen: alleen hieronder in :root.
  */
 :root{
-  --paper:#d9c9a3; --card:#e8dcbc; --ink:#151515; --muted:#3e3a30;
-  --line:#3a352a; --accent:#a3151b; --soft:rgba(163,21,27,.1);
-  --hover:#efe5c9; --kop:#151515; --kop-tekst:#e8dcbc; --kop-zacht:#cbbd97; --kop-rood:#e0413f;
-  --koppen:"Oswald","Arial Narrow",sans-serif;
-  --titel:"Pirata One","UnifrakturMaguntia",serif;
-}
-body{font-family:"Libre Baskerville",Georgia,serif;font-size:15px;line-height:1.6;
-  background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1px)}
-
-/* ---------- kopbalk ---------- */
-header{background:var(--kop);color:var(--kop-tekst);border:0;padding:22px 14px 18px;
-  box-shadow:0 4px 0 var(--accent)}
-header .kicker,header .lead{color:var(--kop-zacht)}
-header .slogan{color:var(--kop-rood)}
-header .logo{filter:invert(1) sepia(.4)}
-h1{font-family:var(--titel);font-weight:400;letter-spacing:.01em}
-.home{color:var(--muted);font-weight:600}
-.home:hover,.home:focus-visible{color:var(--accent)}
-
-/* ---------- koppen in kaarten en blokken ---------- */
-.title,.cat b,.sit h2,.board h2,.block .head b,legend{
-  font-family:var(--koppen);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
-.title{font-size:22px}
-.cat b{font-size:19px}
-.cat.exam b{font-size:28px}
-.sit h2,.board h2{font-size:22px}
-.block .head b,legend{font-size:19px}
-.score{font-family:var(--titel)}
-.nr,.label,.kicker{font-weight:500}
-
-/* ---------- kaarten: dikke rand, rode balk links ---------- */
-a.item,.sheet,.cat,.qcard,.sit,fieldset,.welkom,.submit{
-  border:2px solid var(--ink);border-left:10px solid var(--accent)}
-a.item:hover,a.item:focus-visible,.cat:hover,.cat:focus-visible{background:var(--hover);border-left-color:var(--ink)}
-.cat.exam{border-top:2px solid var(--ink);background:var(--kop);color:var(--kop-tekst)}
-.cat.exam span{color:var(--kop-zacht)}
-.cat.exam .mono,.cat.exam small{color:var(--kop-rood)}
-.cat.exam:hover,.cat.exam:focus-visible{background:#2a2622}
-.ico{border:2px solid var(--ink);background:var(--accent)}
-.ico svg{stroke:#f3e9cf}
-
-/* ---------- knoppen ---------- */
-.btn,.dl{border-width:2px;font-weight:500}
-
-@media (max-width:420px){
-  .title{font-size:19px}
+  --a-papier:#d9c9a3; --a-kaart:#e8dcbc; --a-hover:#efe5c9; --a-inkt:#151515; --a-zacht:#3e3a30;
+  --a-lijn:#3a352a; --a-lijn-licht:#a8946a; --a-rood:#a3151b; --a-rood-zacht:rgba(163,21,27,.1);
+  --a-kop:#151515; --a-kop-tekst:#e8dcbc; --a-kop-zacht:#cbbd97; --a-kop-rood:#e0413f;
+  --a-tekst:"Libre Baskerville",Georgia,serif;
+  --a-koppen:"Oswald","Arial Narrow",sans-serif;
+  --a-titel:"Pirata One","UnifrakturMaguntia",serif;
 }
 
-/* ---------- afdrukken: geen zwarte balk ---------- */
+/* ============ alle pagina's ============ */
+html:has(body.affiche){background:var(--a-papier)}
+body.affiche{font-family:var(--a-tekst);background-color:var(--a-papier);
+  background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1px);background-size:4px 4px}
+.affiche .vg-lang button[aria-pressed="true"]{border-color:var(--a-rood)}
+
+/* ============ affiche-blad ============ */
+.affiche-blad{
+  --paper:var(--a-papier); --card:var(--a-kaart); --ink:var(--a-inkt); --muted:var(--a-zacht);
+  --line:var(--a-lijn); --accent:var(--a-rood); --soft:var(--a-rood-zacht);
+  font-size:15px;line-height:1.6}
+.affiche-blad header{background:var(--a-kop);color:var(--a-kop-tekst);border:0;padding:22px 14px 18px;box-shadow:0 4px 0 var(--a-rood)}
+.affiche-blad header .kicker,.affiche-blad header .lead{color:var(--a-kop-zacht)}
+.affiche-blad header .slogan{color:var(--a-kop-rood)}
+.affiche-blad header .logo{filter:invert(1) sepia(.4)}
+.affiche-blad h1{font-family:var(--a-titel);font-weight:400;letter-spacing:.01em}
+.affiche-blad .home{color:var(--a-zacht);font-weight:600}
+.affiche-blad .home:hover,.affiche-blad .home:focus-visible{color:var(--a-rood)}
+.affiche-blad .title,.affiche-blad .cat b,.affiche-blad .sit h2,.affiche-blad .board h2,
+.affiche-blad .block .head b,.affiche-blad legend{
+  font-family:var(--a-koppen);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.affiche-blad .title{font-size:22px}
+.affiche-blad .cat b{font-size:19px}
+.affiche-blad .cat.exam b{font-size:28px}
+.affiche-blad .sit h2,.affiche-blad .board h2{font-size:22px}
+.affiche-blad .block .head b,.affiche-blad legend{font-size:19px}
+.affiche-blad .score{font-family:var(--a-titel)}
+.affiche-blad .nr,.affiche-blad .label,.affiche-blad .kicker{font-weight:500}
+.affiche-blad a.item,.affiche-blad .sheet,.affiche-blad .cat,.affiche-blad .qcard,.affiche-blad .sit,
+.affiche-blad fieldset,.affiche-blad .welkom,.affiche-blad .submit{
+  border:2px solid var(--a-inkt);border-left:10px solid var(--a-rood)}
+.affiche-blad a.item:hover,.affiche-blad a.item:focus-visible,.affiche-blad .cat:hover,.affiche-blad .cat:focus-visible{
+  background:var(--a-hover);border-left-color:var(--a-inkt)}
+.affiche-blad .cat.exam{border-top:2px solid var(--a-inkt);background:var(--a-kop);color:var(--a-kop-tekst)}
+.affiche-blad .cat.exam span{color:var(--a-kop-zacht)}
+.affiche-blad .cat.exam .mono,.affiche-blad .cat.exam small{color:var(--a-kop-rood)}
+.affiche-blad .cat.exam:hover,.affiche-blad .cat.exam:focus-visible{background:#2a2622}
+.affiche-blad .ico{border:2px solid var(--a-inkt);background:var(--a-rood)}
+.affiche-blad .ico svg{stroke:#f3e9cf}
+.affiche-blad .btn,.affiche-blad .dl{border-width:2px;font-weight:500}
+@media (max-width:420px){.affiche-blad .title{font-size:19px}}
+
+/* ============ affiche-uitrusting ============ */
+.affiche-uitrusting{
+  --paper:var(--a-papier); --paper2:#cbb98f; --card:var(--a-kaart); --ink:var(--a-inkt); --muted:var(--a-zacht);
+  --rule:var(--a-lijn-licht); --accent:var(--a-rood); --accent-soft:var(--a-rood-zacht)}
+.affiche-uitrusting header{background:var(--a-kop);color:var(--a-kop-tekst);border:0;box-shadow:0 4px 0 var(--a-rood);position:relative;z-index:1}
+.affiche-uitrusting header h1{font-family:var(--a-titel);letter-spacing:.01em}
+.affiche-uitrusting header .home,.affiche-uitrusting header .sub,.affiche-uitrusting .progress{color:var(--a-kop-zacht)}
+.affiche-uitrusting header .home:hover{color:var(--a-kop-rood)}
+.affiche-uitrusting .bar{background:#3a352a;border-color:#5a5242}
+.affiche-uitrusting .panel h2{font-family:var(--a-koppen);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.affiche-uitrusting .right{border-left:2px solid var(--a-inkt)}
+.affiche-uitrusting .chip{border-color:var(--a-lijn)}
+.affiche-uitrusting .chip.sel{background:var(--a-rood);border-color:var(--a-rood);color:#f3e9cf}
+.affiche-uitrusting .buy{border-width:2px;border-left:8px solid var(--a-rood)}
+.affiche-uitrusting .buy.empty{border-left-width:2px}
+.affiche-uitrusting .btn{font-weight:500}
+@media (max-width:820px){.affiche-uitrusting .right{border-left:0}}
+
+/* ============ affiche-reibert ============ */
+.affiche-reibert{
+  --paper:var(--a-papier); --sheet:var(--a-kaart); --ink:var(--a-inkt); --muted:var(--a-zacht);
+  --feldgrau:var(--a-rood); --warn:var(--a-rood); --rule:var(--a-lijn-licht); --info-bg:var(--a-hover);
+  --body:var(--a-tekst); --display:var(--a-titel)}
+.affiche-reibert header.top{background:var(--a-kop);color:var(--a-kop-tekst);border:0;box-shadow:0 4px 0 var(--a-rood)}
+.affiche-reibert header.top .brand{color:var(--a-kop-tekst)}
+.affiche-reibert header.top .brand span,.affiche-reibert header.top .home{color:var(--a-kop-zacht)}
+.affiche-reibert header.top .home:hover{color:var(--a-kop-rood)}
+.affiche-reibert .search input{border:2px solid #5a5242;background:var(--a-kaart)}
+.affiche-reibert #menuBtn{color:var(--a-kop-tekst);border-color:var(--a-kop-zacht)}
+.affiche-reibert h1,.affiche-reibert article h2{font-family:var(--a-koppen);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.affiche-reibert .de{color:var(--a-rood)}
+.affiche-reibert nav.side a[aria-current="page"]{background:var(--a-rood);color:#f3e9cf}
+.affiche-reibert .grp{border:2px solid var(--a-inkt);border-top:8px solid var(--a-rood);border-radius:0}
+.affiche-reibert .tw{border:2px solid var(--a-inkt);border-radius:0}
+.affiche-reibert .note{border-left-width:8px;border-radius:0}
+.affiche-reibert .pager{border-top:2px solid var(--a-inkt)}
+.affiche-reibert .pager a b,.affiche-reibert .pager a{font-family:var(--a-tekst)}
+
+/* ============ affiche-carpool ============ */
+.affiche-carpool{
+  --bg:var(--a-papier); --sea:#cdbb92; --ink:var(--a-inkt); --muted:var(--a-zacht); --line:var(--a-lijn); --sel:var(--a-rood)}
+.affiche-carpool header{background:var(--a-kop);color:var(--a-kop-tekst);box-shadow:0 4px 0 var(--a-rood);padding:16px 18px 14px;position:relative;z-index:1}
+.affiche-carpool header h1{font-family:var(--a-titel);font-weight:400;font-size:34px;line-height:1}
+.affiche-carpool header .home,.affiche-carpool header .sub{color:var(--a-kop-zacht);font-family:var(--a-tekst)}
+.affiche-carpool header .home:hover{color:var(--a-kop-rood)}
+.affiche-carpool .wrap{border-top:0}
+.affiche-carpool aside,.affiche-carpool .search{background:var(--a-kaart)}
+.affiche-carpool aside{border-left:2px solid var(--a-inkt)}
+.affiche-carpool li{border-bottom-color:var(--a-lijn-licht);font-family:var(--a-tekst)}
+.affiche-carpool li:hover{background:var(--a-hover)}
+.affiche-carpool li.sel{background:var(--a-rood-zacht);box-shadow:inset 6px 0 0 var(--a-rood)}
+.affiche-carpool .search input{border:2px solid var(--a-lijn);border-radius:0;background:var(--a-hover);font-family:var(--a-tekst)}
+.affiche-carpool .ctrl button,.affiche-carpool .views button{font-family:var(--a-koppen);border:2px solid var(--a-inkt);border-radius:0;background:var(--a-kaart)}
+.affiche-carpool .views button.on{background:var(--a-inkt);color:var(--a-kop-tekst)}
+.affiche-carpool footer{font-family:var(--a-tekst)}
+@media (max-width:820px){.affiche-carpool aside{border-left:0;border-top:2px solid var(--a-inkt)}}
+
+/* ============ afdrukken: geen zwarte balk ============ */
 @media print{
-  header{background:none;color:inherit;box-shadow:none}
-  header .logo{filter:none}
+  .affiche header,.affiche header.top{background:none!important;color:inherit!important;box-shadow:none!important}
+  .affiche header .logo{filter:none}
 }

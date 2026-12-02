@@ -27,7 +27,9 @@ Een nieuw onderdeel toevoegen: maak een eigen map met een `index.html` en zet er
 
 ## Huisstijl
 
-De startpagina, de downloads, de quiz, Melden oefenen en de tarntafel delen de huisstijl *Affiche* uit `affiche.css`: zandkleurig papier, een zwarte kopbalk, rode accenten en vette koppen. Elke pagina heeft daarnaast nog een eigen `<style>` voor de opmaak van dat onderdeel; `affiche.css` wordt daarna geladen en zet de kleuren en lettertypen eroverheen. Kleuren aanpassen doe je op één plek: bovenin `affiche.css`. Een nieuwe pagina in deze stijl laadt de lettertypen en `affiche.css` zoals bovenin dat bestand staat.
+Alle pagina's behalve de Setboek en de Funkgerät delen de huisstijl *Affiche* uit `affiche.css`: zandkleurig papier, een zwarte kopbalk, rode accenten en vette koppen. Elke pagina houdt haar eigen `<style>` voor de opmaak van dat onderdeel; `affiche.css` wordt daarna geladen en zet de kleuren en lettertypen eroverheen. Kleuren en lettertypen aanpassen doe je op één plek: in `:root` bovenin `affiche.css`.
+
+Een nieuwe pagina in deze stijl laadt de lettertypen en `affiche.css` en krijgt op `<body>` de klassen `affiche affiche-blad` (zie de uitleg bovenin `affiche.css`).
 
 ## Funkgerät d2: online morsen
 
