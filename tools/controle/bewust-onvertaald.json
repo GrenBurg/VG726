@@ -1,0 +1,10 @@
+{
+  "_uitleg": "Teksten die bewust niet vertaald worden (Duitse termen uit de tijd, namen van winkels). Per pagina een lijst, of \"*\" voor de hele pagina.",
+  "setboek/": "*",
+  "funkgeraet/": "*",
+  "uitrusting/": [
+    "Elsenau", "Schusters", "Gavin", "Militaria Harbor", "Neumann", "Replik", "Jan Berger",
+    "Wehrmachtshoes", "Fredericci", "At The Front", "VEQP", "Nestof", "MC4U", "eBay",
+    "Eiserne Portion", "Reserve-Klarscheiben", "Gasplane"
+  ]
+}
