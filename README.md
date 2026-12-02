@@ -27,9 +27,9 @@ Een nieuw onderdeel toevoegen: maak een eigen map met een `index.html` en zet er
 
 ## Huisstijl
 
-Alle pagina's behalve de Setboek en de Funkgerät delen de huisstijl *Affiche* uit `affiche.css`: zandkleurig papier, een zwarte kopbalk, rode accenten en vette koppen. Elke pagina houdt haar eigen `<style>` voor de opmaak van dat onderdeel; `affiche.css` wordt daarna geladen en zet de kleuren en lettertypen eroverheen. Kleuren en lettertypen aanpassen doe je op één plek: in `:root` bovenin `affiche.css`.
+Alle pagina's behalve de Setboek en de Funkgerät delen de huisstijl *Feldgrau* uit `huisstijl.css`: donker veldgrijs, crèmekleurige tekst en goud als accent. Formulieren, kaarten en tekeningen (het Meldeblock, de tarntafel, de soldaat, de afbeeldingen in Reibert) blijven licht, als papier op een donkere ondergrond. Afgedrukt wordt alles gewoon zwart op wit.
 
-Een nieuwe pagina in deze stijl laadt de lettertypen en `affiche.css` en krijgt op `<body>` de klassen `affiche affiche-blad` (zie de uitleg bovenin `affiche.css`).
+Elke pagina houdt haar eigen `<style>` voor de opmaak van dat onderdeel; `huisstijl.css` wordt daarna geladen en zet de kleuren eroverheen. Kleuren aanpassen doe je op één plek: in `:root` bovenin `huisstijl.css`. Een nieuwe pagina in deze stijl laadt `huisstijl.css` en krijgt op `<body>` de klassen `hs hs-blad` (zie de uitleg bovenin `huisstijl.css`).
 
 ## Funkgerät d2: online morsen
 
