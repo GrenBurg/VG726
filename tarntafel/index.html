@@ -52,6 +52,8 @@
   .quick{border-left-color:var(--accent)}
   .qrow{display:grid;grid-template-columns:1fr 120px;gap:12px}
   .quick input{font-size:17px;padding:10px 12px}
+  .qsonder{margin-top:12px}
+  .qsonder textarea{min-height:76px}
   details{background:transparent}
   summary{cursor:pointer;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:6px 0;list-style-position:inside}
   summary:hover,summary:focus-visible{color:var(--ink);outline:none}
@@ -146,7 +148,9 @@
         <label class="qarea"><span data-i18n>Gebied (gemeente, streek of plaats)</span><input type="text" name="area" placeholder="bijv. Utrechtse Heuvelrug" enterkeyhint="go" data-i18n-attr="placeholder"></label>
         <label class="qn"><span data-i18n>Eenheden</span><input type="number" name="n" min="1" max="8" inputmode="numeric"></label>
       </div>
+      <label class="qsonder"><span data-i18n>Sonderpunkte (optioneel, één per regel)</span><textarea name="sonder" rows="3" placeholder="Kruispunt bij de schaapskooi&#10;Sammelpunkt; Hildegard" data-i18n-attr="placeholder"></textarea></label>
       <p class="hint" data-i18n>De pagina zoekt zelf de dorpen, heuvels, bossen en kerken op (OpenStreetMap). De eerste eenheid is de Kdo.Gruppe, daarna 1., 2. Gruppe enzovoort.</p>
+      <p class="hint" data-i18n>Sonderpunkte krijgen een meisjesnaam als deknaam en een eigen signaal. Eigen deknaam? Schrijf hem achter een puntkomma.</p>
     </fieldset>
 
     <details id="more">
@@ -262,8 +266,10 @@ const DEFAULTS = {
   places:"Achterberg\nAmerongen\nAmersfoort\nAusterlitz\nBosch en Duin\nCothen\nDarthuizen\nDen Dolder\nDoorn\nDriebergen-Rijsenburg\nElst\nHuis ter Heide\nLangbroek\nLeersum\nLeusden\nMaarn\nMaarsbergen\nOverberg\nRemmerden\nRenswoude\nRhenen\nSoest\nSoesterberg\nSterkenburg\nVeenendaal\nWijk bij Duurstede\nWoudenberg\nZeist",
   terrain:"Amerongse Berg\nDarthuizerberg\nGrebbeberg\nHeidestein\nKaapse Bossen\nLeersumse Veld\nPyramide van Austerlitz",
   ziel:"Kirche Amerongen\nKirche Doorn\nKirche Leersum\nKirche Rhenen\nKirche Maarn\nKirche Woudenberg\nKirche Driebergen\nKirche Soest",
-  mode:"new", tx:"0900", ty:"1500", key:"VG-1942"
+  mode:"new", tx:"0900", ty:"1500", key:"VG-1942", sonder:""
 };
+// meisjesnamen voor Sonderpunkte (gangbaar in Duitsland rond 1920-1940)
+const GIRLS="Adelheid Agathe Agnes Alma Amalie Anneliese Annemarie Antonie Auguste Babette Berta Charlotte Christel Dora Dorothea Edeltraud Edith Elfriede Elsa Emma Emmi Erika Erna Frieda Gerda Gertrud Gisela Greta Hanna Hedwig Heidi Helene Helga Herta Hildegard Ilse Inge Irmgard Johanna Josefine Karin Käthe Klara Lieselotte Lina Lotte Luise Magda Margarete Maria Marianne Marlene Martha Mathilde Minna Ottilie Paula Renate Rosa Rosemarie Ruth Sieglinde Sophie Thea Theresia Trude Ulrike Vera Waltraud Wilhelmine Wally Zenta".split(" ");
 const HIDDEN={resolved:""}; // niet zichtbaar veld: voor welk gebied de lijsten zijn opgehaald
 const L = "abcdefghiklmnopqrstuvwxyz"; // zonder j, zoals het origineel
 const $ = s => document.querySelector(s);
@@ -353,6 +359,17 @@ function generate(o){
     places.push({name:p.name, deck, kind:p.kind, sig:take(`${a} ${mid} ${a}`)});
   });
 
+  // Sonderpunkte: meisjesnaam + signaal letter cijfer cijfer
+  const sIn=lines(o.sonder||"");
+  if(sIn.length>24) warn.push(T("Er zijn maximaal 24 Sonderpunkte; de rest is weggelaten."));
+  const nameUsed=new Set([...cityUsed,...twSet,...deckUsed]); sIn.forEach(p=>{ if(p.deck) nameUsed.add(p.deck); });
+  const girls=shuffle(r,GIRLS).filter(g=>!nameUsed.has(g));
+  const sonder=sIn.slice(0,24).map(p=>{
+    const deck=p.deck||girls.shift()||"?"; nameUsed.add(deck);
+    let s; do{ s=`${L[Math.floor(r()*L.length)]} ${1+Math.floor(r()*9)} ${Math.floor(r()*10)}`; }while(!free(s));
+    return {name:p.name, deck, sig:take(s)};
+  });
+
   // overige codes
   const tri=()=>{ let s; do{ s=shuffle(r,L.split("")).slice(0,3).join(" "); }while(!free(s)||s[0]===s[4]); return take(s); };
   const dirsV=shuffle(r,[10,20,30,40,50,60,70,80,90]);
@@ -364,7 +381,7 @@ function generate(o){
   const auf=[["rechts oben","rechtsboven"],["rechts unten","rechtsonder"],["mittel","midden"],["links oben","linksboven"],["links unten","linksonder"]].map(([a,n])=>({name:a,nl:n,sig:tri()}));
 
   if(units.length>8) warn.push(T("Meer dan 8 eenheden past niet goed op Blatt 1."));
-  return {o,units,dirs,times,ziel,auf,places,tak,warn};
+  return {o,units,dirs,times,ziel,auf,places,sonder,tak,warn};
 }
 
 /* ---------- typemachine-weergave ---------- */
@@ -462,6 +479,15 @@ function render(t){
       const n=Math.max(it.a.length,it.d.length); let h="";
       for(let i=0;i<n;i++) h+=row([ (i?" ":"")+tw(it.a[i]||""), (i?" ":"")+tw(it.d[i]||""), i?"":tw(it.s)],[17,15,5]);
       return `<div class="item">${h}</div>`; });
+  if(t.sonder.length){
+    pHtml.push(`<div class="item"><div class="gap"></div><span class="ul">${tw("Sonderpunkte")}</span><div class="gap"></div></div>`);
+    for(const p of t.sonder){
+      const a=wrap(p.name,16), d=p.deck.length>13?[p.deck.slice(0,Math.ceil(p.deck.length/2))+" -",p.deck.slice(Math.ceil(p.deck.length/2))]:[p.deck];
+      const n=Math.max(a.length,d.length); let h="";
+      for(let i=0;i<n;i++) h+=row([ (i?" ":"")+tw(a[i]||""), (i?" ":"")+tw(d[i]||""), i?"":tw(p.sig)],[17,15,5]);
+      pHtml.push(`<div class="item">${h}</div>`);
+    }
+  }
   for(const pg of paginate(o,gHead,pHtml)){
     blatt++;
     html+=pageHTML(o,blatt,gHead+`<div class="halves">${pg.map(col=>`<div>${col.join("")}</div>`).join("")}</div>`);
@@ -502,6 +528,7 @@ function exportXlsx(t){
   const s2=XLSX.utils.aoa_to_sheet([["Begriff (Ort)","Deckname","Sign.","Soort"],...t.places.map(p=>[p.name,p.deck,p.sig,p.kind])]); s2["!cols"]=[{wch:28},{wch:18},{wch:8},{wch:14}];
   const s3=XLSX.utils.aoa_to_sheet([["Begriff","Betekenis (NL)","Verf. Sign.","Tarnwort","Tarnwort letterlijk (NL)"],...t.tak.map(x=>[x.b,x.nl,x.sig,x.tw,x.twnl])]); s3["!cols"]=[{wch:28},{wch:30},{wch:11},{wch:20},{wch:26}];
   XLSX.utils.book_append_sheet(wb,s1,"Blatt 1"); XLSX.utils.book_append_sheet(wb,s2,"Gelände"); XLSX.utils.book_append_sheet(wb,s3,"Taktisch");
+  if(t.sonder.length){ const s4=XLSX.utils.aoa_to_sheet([["Sonderpunkt","Deckname","Sign."],...t.sonder.map(p=>[p.name,p.deck,p.sig])]); s4["!cols"]=[{wch:32},{wch:18},{wch:8}]; XLSX.utils.book_append_sheet(wb,s4,"Sonderpunkte"); }
   XLSX.writeFile(wb,`Tarntafel_${(o.raum||"tafel").replace(/[^\wÀ-ž-]+/g,"_")}_${o.key.replace(/[^\w-]+/g,"")}.xlsx`);
 }
 

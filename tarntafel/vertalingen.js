@@ -1,6 +1,10 @@
 /* Vertalingen Tarntafel — sleutel = Nederlandse tekst */
 window.VG726 && VG726.add({
  "de": {
+  "Sonderpunkte (optioneel, één per regel)": "Sonderpunkte (freiwillig, einer pro Zeile)",
+  "Kruispunt bij de schaapskooi\nSammelpunkt; Hildegard": "Kreuzung beim Schafstall\nSammelpunkt; Hildegard",
+  "Sonderpunkte krijgen een meisjesnaam als deknaam en een eigen signaal. Eigen deknaam? Schrijf hem achter een puntkomma.": "Sonderpunkte bekommen einen Mädchennamen als Decknamen und ein eigenes Signal. Eigener Deckname? Hinter ein Semikolon schreiben.",
+  "Er zijn maximaal 24 Sonderpunkte; de rest is weggelaten.": "Höchstens 24 Sonderpunkte; der Rest wurde weggelassen.",
   "Tarntafel — VG726": "Tarntafel — VG726",
   "Vul een gebied en het aantal eenheden in. Je krijgt een codetabel zoals die van het J.R. 726 uit 1942.": "Gib ein Gebiet und die Zahl der Einheiten ein. Du bekommst eine Tarntafel wie die des J.R. 726 von 1942.",
   "Gebied": "Gebiet",
@@ -57,6 +61,10 @@ window.VG726 && VG726.add({
   "Kopieer deze link:": "Kopiere diesen Link:"
  },
  "en": {
+  "Sonderpunkte (optioneel, één per regel)": "Special points (optional, one per line)",
+  "Kruispunt bij de schaapskooi\nSammelpunkt; Hildegard": "Crossroads by the sheepfold\nSammelpunkt; Hildegard",
+  "Sonderpunkte krijgen een meisjesnaam als deknaam en een eigen signaal. Eigen deknaam? Schrijf hem achter een puntkomma.": "Special points get a girl's name as cover name and their own signal. Your own cover name? Write it after a semicolon.",
+  "Er zijn maximaal 24 Sonderpunkte; de rest is weggelaten.": "A maximum of 24 special points; the rest was left out.",
   "Tarntafel — VG726": "Tarntafel — VG726",
   "Vul een gebied en het aantal eenheden in. Je krijgt een codetabel zoals die van het J.R. 726 uit 1942.": "Enter an area and the number of units. You get a code table like the one used by J.R. 726 in 1942.",
   "Gebied": "Area",
