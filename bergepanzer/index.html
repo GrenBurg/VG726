@@ -675,8 +675,9 @@ const rookC=(k,m,v,d)=>maak('rook'+k+m+v+d,()=>({canvas:()=>{const b_=maak('rook
 // z = diepte: 0 voor de FAMO, 1 achter de FAMO (tank), 2 achter de tank (Blitz)
 let rook=[];const puf=(x,y,k,vx,g_=1,z=0)=>rook.push({z,k,x,y,vx:vx+(Math.random()-.5)*10,vy:-14-Math.random()*16,l:0,d:1.1+Math.random()*1.1,g:g_*(.7+Math.random()*.5),v:Math.random()*3|0});
 // uitlaat van een motor: o.start telt af na het starten, last = hoe hard hij moet werken (0 tot 1)
-function uitlaat(o,x,y,vx,last,dt){o.start=Math.max(0,(o.start||0)-dt);o.pt=(o.pt||0)+dt*(o.start>0?16:last>.45?4+(last-.45)*26:0);while(o.pt>1){o.pt--;puf(x,y,o.start>0&&o.start<.9?'blauw':'zwart',vx*.35-6-last*16,o.start>0?1.15:.55+last*.6,o===F?0:o===W?1:2);}}
-function rookTik(dt){for(const q of rook){q.l+=dt;q.x+=(q.vx+7)*dt;q.y+=q.vy*dt;q.vx*=1-1.1*dt;q.vy*=1-.5*dt;}if(rook.length)rook=rook.filter(q=>q.l<q.d).slice(-150);
+function uitlaat(o,x,y,vx,last,dt){o.start=Math.max(0,(o.start||0)-dt);o.pt=(o.pt||0)+dt*(o.start>0?16:last>.45?4+(last-.45)*26:0);while(o.pt>1){o.pt--;puf(x,y,o.start>0&&o.start<.9?'blauw':'zwart',vx*.35-6-last*16,o.start>0?1.15:.55+last*.6,o===F?0:o===W?1:2);
+ if(o===F){const q=rook[rook.length-1],kr=.7+last*.5;q.neer=1;q.vx=vx*.5-(26+Math.random()*16)*kr;q.vy=(58+Math.random()*26)*kr;}}} // de pijp van de FAMO is schuin afgezaagd, bovenkant het langst: hij blaast naar achteren en omlaag
+function rookTik(dt){for(const q of rook){q.l+=dt;q.x+=(q.vx+7)*dt;q.y+=q.vy*dt;if(q.neer){q.vx*=1-1.5*dt;q.vy+=(-19*q.g-q.vy)*2.6*dt;const gr=hoog(q.x)-2;if(q.y>gr){q.y=gr;if(q.vy>0){q.vx+=(Math.random()-.62)*q.vy*.9;q.vy=0;}}}else{q.vx*=1-1.1*dt;q.vy*=1-.5*dt;}} // rook die de grond raakt waaiert uit en stijgt dan pas opif(rook.length)rook=rook.filter(q=>q.l<q.d).slice(-150);
  if(stand!=='rij')return;const trekt=in_.gas||in_.rem,zwaar=bezig?0:trekt&&!F.graaf&&!staat()?cl(.95-Math.abs(F.v)/6+Math.abs(F.T)/25+hell(F.x-10,140)*-3,0,1):K&&in_.lier?cl(.3+K.T/14,0,1):R&&staat()===1&&(Math.abs(Kr.hv)>1||Kr.lv<-4)?(R.last?.62:.4):0;
  if(zwaar>.6&&!F.brul){F.brul=true;gasgeluid();}else if(zwaar<.35)F.brul=false;
  uitlaat(F,...punt(F,UITX-FO,FG-UITY),F.v*PM,zwaar,dt);
@@ -1012,7 +1013,7 @@ function teken(){const cx=Math.round(cam.x),cy=Math.round(cam.y);{const o=-((cx*
  if(sleep&&!R){koord(hF,hW,0,STAAL[3],cx,cy);koord([hF[0],hF[1]+1],[hW[0],hW[1]+1],0,STAAL[6],cx,cy);koord([hF[0],hF[1]+2],[hW[0],hW[1]+2],0,STAAL[0],cx,cy);}
  if(F.balk>0||bezig&&bezig.balk)g.drawImage(maak('balk',balkS),Math.round(F.x)-76-cx,Math.round(hoog(F.x-16))-1-cy);
  const wx=F.x+F_WIEL*Math.cos(F.h),wa=punt(F,F_WIEL,0)[1],wy=cl(hoog(wx)+(ruw(wx)===MOD?3+F.zak*5:0),wa-4,wa+5),wf=((Math.round(F.rol/13.1/(Math.PI/24))%8)+8)%8;
- if(stand==='rij')for(let i=0;i<5;i++){const q=(ktik*.007+i*.2)%1,[ax,ay]=punt(F,UITX-FO,FG-UITY);if(h2(i,ktik>>5)<(in_.gas||in_.lier?.95:.45)){g.fillStyle=css(ROOK[cl(1+q*4|0,0,4)]);const r=1+q*3|0;g.fillRect(Math.round(ax-F.v*q*14-q*10+Math.sin(q*9+i)*2)-cx,Math.round(ay-q*22)-cy,r,r);}}
+ if(stand==='rij')for(let i=0;i<5;i++){const q=(ktik*.007+i*.2)%1,[ax,ay]=punt(F,UITX-FO,FG-UITY);if(h2(i,ktik>>5)<(in_.gas||in_.lier?.95:.45)){g.fillStyle=css(ROOK[cl(1+q*4|0,0,4)]);const r=1+q*3|0;g.fillRect(Math.round(ax-F.v*q*14-q*8-7*(1-Math.exp(-6*q))+Math.sin(q*9+i)*2*q)-cx,Math.round(ay+100*q*Math.exp(-5*q)-22*q*q)-cy,r,r);}}
  tekenRook(cx,cy,0);if(kraan)tekenKraan(cx,cy,0);plaat(vies('famo'+lak+(kraan?'K':'')+fz(F,24),'famo',fz(F,24),viesF,()=>famoS(fz(F,24))),tril(F),FO,FG,cx,cy);if(kraan)tekenKraan(cx,cy,1);g.drawImage(vies('wiel'+lak+wf,'wiel',wf,viesF,()=>wielS(wf)),Math.round(wx)-16-cx,Math.round(wy)-29-cy);
  lip(F.x-98,F.x+94,cx,cy);
  if(OPDRACHT.greppel){tekenSloot(cx,cy);if(slootV()){tekenPz(fz,cx,cy);slootWater(cx,cy);slootVolk(cx,cy);if(K)kabel_();}}
