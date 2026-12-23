@@ -23,7 +23,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--inkt);font-famil
 #knoppen{position:absolute;left:0;right:0;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 12px}
 .kn{pointer-events:auto;cursor:pointer;touch-action:none;font:clamp(8px,1vw,12px)/1.4 PX,monospace;min-height:44px;padding:6px 12px;border:4px solid var(--inkt);background:var(--papier);color:var(--inkt)}
 .kn.in,.kn:active{background:var(--geel)}.kn.hoofd{background:var(--geel)}.kn u{text-decoration:none;color:var(--rood);margin-right:6px}
-.rij{display:none}.tik .rij{display:block}
+.rij{display:none}.tik .rij{display:block;min-width:76px;min-height:60px;font-size:18px}
 #bezig{position:absolute;left:50%;top:42%;transform:translateX(-50%);width:min(50vw,320px);text-align:center;font-size:clamp(9px,1.2vw,13px);color:#fff;text-shadow:2px 2px 0 var(--inkt);display:none}
 #bezig div{height:12px;margin-top:8px;border:3px solid var(--inkt);background:#3a382c}#bezig i{display:block;height:100%;background:var(--geel)}
 #kaart{position:absolute;left:50%;top:50%;transform:translate(-50%,-54%);width:min(94vw,680px);max-height:84vh;overflow:auto;background:var(--papier);color:var(--inkt);border:5px solid var(--inkt);padding:16px 20px;font-size:clamp(8px,1.05vw,12px);line-height:1.9;pointer-events:auto;display:none}
