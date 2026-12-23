@@ -42,7 +42,7 @@ h1,h2{margin:0;font-weight:400}h1{font-size:clamp(28px,7.4vw,92px);color:var(--p
 #rap{flex:1 0 100%;border-bottom:3px solid var(--inkt);padding-bottom:8px}#rt{white-space:pre-line}#kt{float:right;margin-left:14px}.kl small{display:block;font-size:.8em;text-align:left}.kl button:disabled{opacity:.55;cursor:default}
 #zwart{position:fixed;inset:0;background:var(--inkt);opacity:0;pointer-events:none;transition:opacity .3s}#zwart.aan{opacity:1}.wp .knop{font-size:clamp(11px,1.5vw,16px);padding:12px 16px;box-shadow:none}
 #gl{position:fixed;top:12px;right:72px;z-index:5;height:44px;border:4px solid var(--inkt);background:var(--papier);color:var(--inkt);font:9px PX,monospace;cursor:pointer}
-@media(max-height:440px){#links,#meter{top:62px}.kn{min-height:38px;padding:4px 8px}#kaart{line-height:1.6;padding:8px 12px}}
+@media(max-height:440px){#werk{padding:6px 12px}#werk h2{font-size:22px;margin:0}#werk .wp{padding:8px 14px 8px;gap:4px 18px;max-height:calc(100vh - 44px);overflow-y:auto}#werk .kl{gap:5px;margin-top:3px}#werk .kl button{padding:4px 8px;min-height:36px}#werk .weg{padding:8px 16px}#links,#meter{top:62px}.kn{min-height:38px;padding:4px 8px}#kaart{line-height:1.6;padding:8px 12px}}
 </style>
 </head>
 <body>
@@ -85,11 +85,12 @@ const WAARDE={
  famo:18,pz:25,kanon:6.3,aanh:2.6,                                // gewicht in ton
  weer:[.05,.10,.25],buik:.60,                  // weerstand: weg, gras, modder, tot de buik in de modder
  mun:{veer:105,demp:4.6,schuif:.8,los:2.2,kapot:1.2,schade:38,kisten:4,per:15,af:60,tijd:90}, // munitieaanhanger: vering, vanaf hoeveel g de losse kisten schuiven en hoe snel, vanaf hoeveel g de lading in de bak lijdt, en de punten
- b3:{m:19,anker:2,grip:[.6,.8,.55],weer:[.055,.09,.16],vermogen:14,v:[5.4,4.6,3.6],trekV:[.8,1.8],katrol:2.6,graaf:[4.5,5,14],prijs:700,ankerprijs:400,kraan:{hoek:[14,166],draai:8,haak:11,lengte:52,hoog:112,ruim:9,vat:5,stoot:7}}, // Bergepanzer III: gewicht, gewicht van het grondanker, grip en weerstand (weg, gras, modder), motor, topsnelheid, snelheid met een kabel eraan in de eerste en tweede versnelling, winst van de drievoudige kabel, weerstand van het blad bij het ingraven (ton: begin, erbij, per m/s)
+ b3:{m:19,anker:2,grip:[.6,.8,.55],weer:[.055,.09,.16],vermogen:14,v:[6.9,5,3.6],trekV:[.8,1.8],katrol:2.6,graaf:[4.5,5,14],prijs:700,ankerprijs:400,kraan:{hoek:[0,180],draai:0,haak:10,lengte:51.7,voet:36,rust:39,steil:12,min:3,ruim:26,vat:5,stoot:7,kruip:[.24,.6],trek:[.4,1.1]}}, // Bergepanzer III: gewicht, gewicht van het grondanker, grip en weerstand (weg, gras, modder), motor, topsnelheid, snelheid met een kabel eraan in de eerste en tweede versnelling, het kraantje (armlengte in px, hoogte van de voet, hoe ver de punt voor de mast staat bij rijden en bij hijsen, kortste ketting, kruipsnelheid en optrekken in m/s), winst van de drievoudige kabel, weerstand van het blad bij het ingraven (ton: begin, erbij, per m/s)
  grip:[.6,.6,.3],                              // grip van de FAMO: weg, gras, modder
  helling:.10,rand:3.2,glij:.02,glijMax:.11,      // sloot: weerstand van natte klei, extra ton bij de rand bovenaan, en zwaarder per meter die hij terugglijdt
  slip:.055,slipMax:.4,                         // versleten lierrem: m/s per ton als je loslaat
  zuig:1.5,                                     // vastzuigen in ton, tot het wrak loskomt
+ krater:{zuig:8,rol:.25,vlak:.1,poten:.5,rand:1.5,snij:.0016,stoot:.24,traag:.45}, // kanon uit de krater trekken (ton): vastgezogen in de prut, rollen in de klei en op de weg (deel van het gewicht), slepende poten, kabel die zonder balken in de rand snijdt en zo snel slijt, vanaf hoeveel m/s hij te hard bij de voorwagen aankomt, en hoeveel langzamer de lier hier draait
  lier:14,breek:16,katrol:1.8,                  // lierkracht, breekgrens van de kabel, winst van de katrol
  kabel:60,kabelKort:12,kabelMin:20,            // lengte in m, verlies per breuk, te kort om door te gaan
  rek:500,                                      // stijfheid van de kabel (ton) - gedeeld door de lengte
@@ -112,7 +113,7 @@ const OPDRACHTEN=[{naam:'STUCK IN THE MUD',tekst:'Panzer IV bogged down in mud, 
  blok:r=>{const m=Math.round(400+r()*40),h=Math.round(18+r()*6);return {wrak:990,seg:[['vlak',340,0,GRAS_],['op',360,h+3,GRAS_],['vlak',m,0,MOD],['op',360,-h,GRAS_,120],['vlak',700,0,GRAS_]]};}},
  {naam:'ENGINE SWAP',tekst:'Panzer IV with a dead engine. An Opel Blitz is bringing a new one.\nSwap them with the crane.',kraan:true,werk:180,ruim:2,
  blok:()=>({wrak:620,seg:[['vlak',1500,0,GRAS_]]})},
- {naam:'GUN IN THE CRATER',tekst:'15 cm howitzer has slid into a shell crater. Its limber is intact.\nLift it out with the crane and bring it along.',kraan:true,kanon:true,werk:153,ruim:2,
+ {naam:'GUN IN THE CRATER',tekst:'15 cm howitzer has slid into a shell crater. Its limber is intact.\nLift it out with a crane, or winch it over the edge. Then bring it along.',kraan:true,kanon:true,werk:153,ruim:2,
  blok:()=>({wrak:720,seg:[['vlak',660,0,WEG],['vlak',132,0,MOD],['vlak',800,0,WEG]]})},
  {naam:'OFF THE ROAD',tekst:'Panzer IV has slid off the road into a ditch.\nMind your worn winch brake: let go and it slides back.',greppel:true,werk:138,ruim:1.9,
  blok:()=>({wrak:620,seg:[['vlak',1700,0,WEG]]})},
@@ -153,7 +154,7 @@ function maakWeg(o,zaad_=zaad){let n=0;do{const r=teller(zaadUrl!==undefined?+za
   o.start=WS+170;o.wrak=o.mun?WS-25:len(voor)+B.wrak;o.na=len(voor)+len(B.seg);o.stel=o.breng?o.na+len(na)+700:0;if(o.mun){const d=((o.stel-FLAKW-180)%430+430)%430;o.stel+=d<110?110-d:d>330?330-d:0;}WP=1e9;if(o.breng&&!o.mun){const d=((o.stel-180)%430+430)%430;o.stel+=d<175?175-d:d>290?290-d:0;}const eind_=o.breng?[['vlak',1300,0,WEG],...stukken(r,500+r()*500,st,true)]:[],L_=[...voor,...B.seg,...na,...eind_];o.seg=[...L_,['vlak',1700+(430-(len(L_)+1700-760-WS)%430)%430,0,WEG]];if(o.mun)o.na=o.start;o.bulten=[];if(o.mun)for(let x=o.start+380;x<o.stel-430;x+=(300+r()*420)/(.75+LND.hb*.3)){const h=1.8+r()*2,w=34+r()*18;o.bulten.push([x,h,w]);if(r()<.25){x+=w+8;o.bulten.push([x,h*.9,w]);}else if(r()<.3)o.bulten.push([x+w,-h*.7,w]);}
   else for(const [a,b] of vrijStuk(o).map(([a,b])=>[a,Math.min(b,len(o.seg)-1560)]))for(let x=a+r()*500,hb=LND.w==='bulten'?1.2+LND.hb*.4:LND.hb;x<b-300;x+=(230+r()*520)/Math.max(.18,hb)){const n=r()<.35+hb*.15?2+r()*4|0:1,m=34+r()*36,g_=.75+hb*.25;for(let i=0;i<n&&x<b-90;i++){const w=m*(.85+r()*.3);o.bulten.push([x,(r()<.24?-.7:1)*(1.3+r()*2)*g_,w]);x+=w*(1+r()*.35);}}
   o.zaad=zaadUrl!==undefined?+zaadUrl:zaad_;o.keer=n;laad(o);}while(++n<60&&!haalbaar(o));
- const m=(WP-o.start)/PM;o.snel=Math.round(o.werk+m/(o.mun?5:4.5));o.traag=Math.round(o.snel*o.ruim);}
+ const m=((o.kraan&&!o.kanon?o.wrak:WP)-o.start)/PM;o.snel=Math.round(o.werk+m/(o.mun?5:4.5));o.traag=Math.round(o.snel*o.ruim);}
 /* Rekent de rit na voordat je vertrekt: overal moet de trekkracht genoeg zijn, of je moet met je vaart door een kort zwaar stuk komen. E = vaart, uitgedrukt in meters hoogte. */
 function haalbaar(o){const g_=(R_,x)=>R_[RUW[cl(Math.round(x),0,LEN)]],h_=x=>H[cl(Math.round(x),0,LEN)],kijk_=(a,b,last,D)=>{let E=.25;for(let x=a;x<b;x+=8){let gr=0,w=0,w2=0;for(const k of [-50,-36,-22,-8,6,20]){gr+=g_(WAARDE.grip,x+k)/6;w+=g_(WAARDE.weer,x+k)/6;}for(const k of [-36,-12,12,36])w2+=g_(WAARDE.weer,x-D+k)/4;
    const nodig=WAARDE.famo*(w+(h_(x-60)-h_(x+60))/120)+last*(w2+(h_(x-D-40)-h_(x-D+40))/80),M=WAARDE.famo+last;E=Math.min(.42,E+(WAARDE.famo*gr*.94-nodig)/M*8/PM);if(E<.07)return false;}return true;};
@@ -186,11 +187,14 @@ const hell=(x,L)=>(hoog(x+L/2)-hoog(x-L/2))/L; // positief = bergaf naar rechts
 /* ---------- toestand ---------- */
 const F_WIEL=77,FAMOC=[-50,-36,-22,-8,6,20,F_WIEL],WC_=[-39,-27,-16,-4,7,19,30,41],KWC=[-8,76],P3C=[-31,-19,-6,6,19,32];let WC=WC_; // steunpunten: rupsen en voorwiel, wielen van het wrak
 let FC=FAMOC,FT=FAMOC.slice(0,6),F_ACHTER=-95,W_VOOR=66;
+WAARDE.b4={...WAARDE.b3,m:23,v:[6.9,4.5,3],prijs:1000,kraan:{...WAARDE.b3.kraan,lengte:50.6,voet:44,rust:-9,steil:-9}}; // Bergepanzer IV: gewicht is een schatting (Panzer IV zonder koepel en munitie, met balk en kraan); hogere mast, langere arm
+let vier=false;const WB=()=>vier?WAARDE.b4:WAARDE.b3;
 let berge=false,anker=false,AN=null; // berge: je rijdt de Bergepanzer III; anker: het grondanker gaat mee; AN: waar het anker is
-const ALEN=132,DIEP=44,LV=20,NEUS=62,TOW=()=>OPDRACHT.greppel?130:90,slee=()=>wVoor()+TOW(),wagenM=()=>berge?WAARDE.b3.m+(AN&&AN.mee?WAARDE.b3.anker:0):WAARDE.famo,wagenG=()=>berge?WAARDE.b3.grip:WAARDE.grip,wagenW=()=>berge?WAARDE.b3.weer:WAARDE.weer,helF=()=>berge?hell(F.x,90):hell(F.x-10,140);
-const lierklus=()=>!OPDRACHT.kanon&&!OPDRACHT.kraan&&!OPDRACHT.rups,moetLier=()=>berge&&!anker&&lierklus(); // zonder lier en zonder anker is een vastgezogen tank te zwaar
-const ankerPlek=()=>(OPDRACHT.greppel?TOP():modEind())+60+W_VOOR+TOW()+34+DIEP; // zo ver moet de kop van het anker staan: dan is er plaats voor de tank, de sleepkabels, de slee en het ingraven
-function kiesWagen(){kraan=welkeWagen();berge=proefK===null?U.wagen==='b3'&&(U.b3||proef):proefB;anker=berge&&(proefK===null?U.anker||proef:proefB===2)&&lierklus();FC=berge?P3C:FAMOC;FT=berge?P3C:FAMOC.slice(0,6);F_ACHTER=berge?-68:-95;AN=anker?{mee:true,x:0,neer:0,u:0}:null;}
+const ALEN=132,DIEP=44,LV=20,NEUS=62,TOW=()=>krater()?190:OPDRACHT.greppel?130:90,slee=()=>wVoor()+TOW(),wagenM=()=>berge?WB().m+(AN&&AN.mee?WB().anker:0):WAARDE.famo,wagenG=()=>berge?WB().grip:WAARDE.grip,wagenW=()=>berge?WB().weer:WAARDE.weer,helF=()=>berge?hell(F.x,vier?110:90):hell(F.x-10,140);
+const krater=()=>!!OPDRACHT.kanon&&!OPDRACHT.breng,trekB=()=>!!R&&R.kanon&&!R.breng&&!kraan&&!R.op, // trekB: het kanon moet met een kabel uit de krater
+ lierklus=()=>krater()||!OPDRACHT.kanon&&!OPDRACHT.kraan&&!OPDRACHT.rups,moetLier=()=>berge&&!anker&&lierklus(); // zonder lier en zonder anker is een vastgezogen tank te zwaar
+const ankerPlek=()=>krater()?OPDRACHT.wrak+142+TOW()+34+DIEP:(OPDRACHT.greppel?TOP():modEind())+60+W_VOOR+TOW()+34+DIEP; // zo ver moet de kop van het anker staan: dan is er plaats voor de tank, de sleepkabels, de slee en het ingraven
+function kiesWagen(){kraan=welkeWagen();vier=proefK===null?U.wagen==='b4'&&(U.b4||proef):!!proefB&&proef4;berge=vier||(proefK===null?U.wagen==='b3'&&(U.b3||proef):!!proefB);anker=berge&&(proefK===null?U.anker||proef:proefB===2)&&lierklus();FC=vier?WC_:berge?P3C:FAMOC;FT=vier?WC_:berge?P3C:FAMOC.slice(0,6);F_ACHTER=vier?-71:berge?-68:-95;AN=anker?{mee:true,x:0,neer:0,u:0}:null;}
 const wrakT=()=>R&&R.mun?WAARDE.aanh:R&&R.kanon?WAARDE.kanon:OPDRACHT.rups?WAARDE.pz3:WAARDE.pz; // gewicht van wat er achter hangt
 let F,W,K,sleep,R=null,stand='start',bezig=null,t=0,kabelL,breuk,schade,gezien,voorbij,hard,meldT=0,redenMis='',ktik=0,wasLos,laagKaart=false;
 const in_={gas:0,rem:0,lier:0,op:0,neer:0};
@@ -222,8 +226,8 @@ function pad(){if(berge&&K.soort==='katrol')return (Math.abs(fAchter()-slee())+2
 function stap(dt){if(berge)in_.lier=0;
  const vrij=!bezig&&!laagKaart,gas=vrij&&!F.graaf&&!staat()&&in_.gas,rem=vrij&&!F.graaf&&!staat()&&in_.rem,m=aandeel(F,FT),grip=gripT();
  /* kabel */
- let T=0;if(K){const l=pad(),dl=K.l0===undefined?0:(l-K.l0)/dt;K.l0=l;const wil=vrij&&in_.lier&&!gas&&!rem?WAARDE.lierV[hard?1:0]*cl((WAARDE.lier-K.T)/2.5,0,1):0;
-  K.v+=(wil-K.v)*Math.min(1,dt/(hard?.45:.1));if(bezig&&bezig.vier)K.L+=1.2*dt;else if(!berge&&!in_.lier&&inSloot()&&K.T>.3)K.L+=Math.min(WAARDE.slipMax,WAARDE.slip*K.T*(K.soort==='katrol'?2:1))*dt;if(K.L>1)K.L-=K.v*dt;
+ let T=0;if(K){const l=pad(),dl=K.l0===undefined?0:(l-K.l0)/dt;K.l0=l;const wil=vrij&&in_.lier&&!gas&&!rem?WAARDE.lierV[hard?1:0]*cl((WAARDE.lier-K.T)/2.5,0,1)*(trekB()?WAARDE.krater.traag:1):0;
+  K.v+=(wil-K.v)*Math.min(1,dt/(hard?.45:.1));if(bezig&&bezig.vier)K.L+=1.2*dt;else if(!berge&&!in_.lier&&(inSloot()||trekB())&&K.T>.3)K.L+=Math.min(WAARDE.slipMax,WAARDE.slip*K.T*(K.soort==='katrol'?2:1))*dt;if(K.L>1)K.L-=K.v*dt;
   const rek=l-K.L;T=rek>0?Math.max(0,WAARDE.rek/Math.max(8,l)*rek+2.5*(dl+K.v)):0;K.T=T;K.piek=Math.max(K.piek*(1-dt*.4),T);
   if(T>13)K.slijt+=(T-13)*dt*.002;
   if(T>WAARDE.breek*(1-K.slijt)){knap();T=0;}
@@ -232,13 +236,13 @@ function stap(dt){if(berge)in_.lier=0;
  let S=0;if(sleep){S=120*(gat()-sleep.l)+12*(F.v-W.v);if(Math.abs(S)>15)schade+=(Math.abs(S)-15)*dt*1.5;if(!R||!R.mun){const m_=R?ruw(W.x)===WEG?6.5:4:5;if(Math.abs(W.v)>m_)schade+=(Math.abs(W.v)-m_)*dt*3;}sleep.T=S;}
  /* de FAMO */
  let kr=wagenM()*helF()-T-S,weer=wagenM()*(F.balk>0?.12:gem(F,FC,wagenW())+m*.27*F.zak+spoor(F,FC)*WAARDE.spoorWeer);
- const vmax=berge&&K?WAARDE.b3.trekV[hard?1:0]:stof(berge?WAARDE.b3.v:[7,5.5,4],F.x)*(1-spoor(F,FT)*WAARDE.spoorV);F.gp=cl((F.gp||0)+(gas||rem?dt*(hard?1.6:.8):-dt*4),berge?0:1,1);const trek=Math.min(grip,(berge?WAARDE.b3.vermogen:WAARDE.vermogen)/Math.max(.6,Math.abs(F.v)))*F.gp;F.slip=0;
+ const vmax=berge&&K?WB().trekV[hard?1:0]:stof(berge?WB().v:[7,5.5,4],F.x)*(1-spoor(F,FT)*WAARDE.spoorV);F.gp=cl((F.gp||0)+(gas||rem?dt*(hard?1.6:.8):-dt*4),berge?0:1,1);const trek=Math.min(grip,(berge?WB().vermogen:WAARDE.vermogen)/Math.max(.6,Math.abs(F.v)))*F.gp;F.slip=0;
  if(gas){if(F.v<-.2)weer+=grip;else{kr+=trek*cl((vmax-F.v)*(berge&&K?4:1.2),0,1);if(F.v<.8&&m>.4&&F.balk<=0)F.slip=1;}}
  else if(rem){if(F.v>.2)weer+=grip*.8;else{kr-=trek*cl((2.2+F.v)*1.5,0,1);if(F.v>-.8&&m>.4&&F.balk<=0)F.slip=-1;}}
  else if(Math.abs(F.v)<.25||K||F.graaf||staat())weer=houvast(); // op de rem: grip (en ingraven) houdt hem op zijn plek
  else weer+=wagenM()*.05;
- if(AN&&AN.aan&&rem&&AN.x-F.x-NEUS>=AN.lv-.6){const q=WAARDE.b3.graaf;weer+=q[0]+q[1]*AN.neer+q[2]*Math.abs(F.v);}
- const v0=F.v,glijdt=berge&&K&&inSloot()&&!gas&&!rem&&T>1&&F.v<.03;if(glijdt)F.v+=(-Math.min(1.5,T*.3)-F.v)*Math.min(1,dt*3);else F.v=duw(F.v,wagenM(),kr,weer,dt);
+ if(AN&&AN.aan&&rem&&AN.x-F.x-NEUS>=AN.lv-.6){const q=WB().graaf;weer+=q[0]+q[1]*AN.neer+q[2]*Math.abs(F.v);}
+ const v0=F.v;let glijdt=false;if(rijK())kruip(dt);else{glijdt=berge&&K&&(inSloot()||trekB())&&!gas&&!rem&&T>1&&F.v<.03;if(glijdt)F.v+=(-Math.min(1.5,T*.3)-F.v)*Math.min(1,dt*3);else F.v=duw(F.v,wagenM(),kr,weer,dt);}
  if(berge&&K&&gas&&T>4&&Math.abs(F.v)<.03&&Math.abs(W.v)<.02){K.stal=(K.stal||0)+dt;if(K.stal>1.6){zeg(K.soort==='katrol'?'THE TRACKS SPIN':'TOO HEAVY. THE TRACKS SPIN');K.stal=-4;}}
  F.x+=F.v*PM*dt;if(AN&&AN.aan)graafIn();
  if(m>.4&&F.balk<=0&&(F.slip||(T>3&&Math.abs(F.v)>.05)))F.zak=Math.min(1,F.zak+dt*(berge?.05:.15));else if(m<.2)F.zak=Math.max(0,F.zak-dt*.6);else if(Math.abs(F.v)>1.6)F.zak=Math.max(0,F.zak-dt*.1);
@@ -247,19 +251,19 @@ function stap(dt){if(berge)in_.lier=0;
  // de ondergrond: elke meter laat een spoor na, lomp rijden veel meer (hard rijden, hard remmen, slippen, weggetrokken worden)
  {const vA=Math.abs(F.v),opM=ruw(F.x)===MOD,remt=rem&&F.v>1.5||gas&&F.v<-.6,sleurt=K&&!gas&&!rem&&vA>.05,lomp=F.balk>0?0:remt||sleurt?1:gas||rem?Math.max(gas&&vA<.9?.15:0,cl((vA/vmax-.55)/.4,0,1)*(opM?.3:1)):0,W_=WAARDE,stap_=vA*PM*dt,slipt=F.balk<=0&&(gas||rem)&&vA<.25&&Math.abs(F.v-v0)<.1*dt; // gas geven en niet vooruitkomen
   const per=[0,1,2].map(r=>(W_.spoor[r]+W_.lomp[r]*lomp)*stap_/86+(slipt?W_.slipt[r]*dt*(berge?.35:1):0)),kap=(W_.gras[0]+W_.gras[1]*lomp)*stap_/86+(slipt?W_.gras[2]*dt*(berge?.35:1):0);
-  if(stap_>0||slipt){woel(F.x-(berge?36:58),F.x+(berge?36:28),per,kap);if(!berge)woel(F.x+F_WIEL-6,F.x+F_WIEL+6,per.map(q=>slipt?0:q*2),slipt?0:kap*2);}
+  if(stap_>0||slipt){woel(F.x-(vier?46:berge?36:58),F.x+(vier?46:berge?36:28),per,kap);if(!berge)woel(F.x+F_WIEL-6,F.x+F_WIEL+6,per.map(q=>slipt?0:q*2),slipt?0:kap*2);}
   F.lomp=lomp;if(!opM&&ruw(F.x)!==WEG&&(slipt||lomp>.8)&&Math.random()<.2)spat(F.x-60+Math.random()*80,-F.v*6-(slipt?(gas?50:-50):0),45);}
  if(K&&T>4&&!gas&&!rem&&F.v<-.05&&meldT<=0)zeg('YOU ARE SLIDING!');
  if(F.graaf&&(in_.gas||in_.rem)&&!bezig&&meldT<=0)zeg('YOU ARE STILL DUG IN');
  if(F.x<130){F.x=130;F.v=Math.max(0,F.v);}if(F.x>LEN-130){F.x=LEN-130;F.v=Math.min(0,F.v);}
  /* het wrak */
- const x0=W.x;if(R&&!sleep)stapR(dt);else W.v=duw(W.v,wrakT(),wrakT()*(OPDRACHT.greppel?(hoog(W.x+55)+dal(W.x+55)-hoog(W.x-55)-dal(W.x-55))/110:hell(W.x,110))+T*(K&&K.soort==='katrol'?berge?WAARDE.b3.katrol:WAARDE.katrol:1)+S,pzWeer(),dt);W.x+=W.v*PM*dt;if(AN&&AN.mee)AN.x=fAchter();if(inSloot())sloot(dt);W.weg+=Math.abs(W.x-x0)/PM;
+ const x0=W.x;if(R&&!sleep)stapR(dt);else W.v=duw(W.v,wrakT(),wrakT()*(OPDRACHT.greppel?(hoog(W.x+55)+dal(W.x+55)-hoog(W.x-55)-dal(W.x-55))/110:hell(W.x,110))+T*(K&&K.soort==='katrol'?berge?WB().katrol:WAARDE.katrol:1)+S,pzWeer(),dt);W.x+=W.v*PM*dt;if(AN&&AN.mee)AN.x=fAchter();if(inSloot())sloot(dt);W.weg+=Math.abs(W.x-x0)/PM;
  if(W.x!==x0&&!R&&!inSloot()){const u=Math.abs(W.x-x0)/90*(OPDRACHT.rups?.3:1),q=OPDRACHT.rups?0:diepte();woel(W.x-46,W.x+48,[.15*u,(.8+4*q)*u,(1.2+5*q)*u],(.15+.6*q)*u);} // het wrak trekt een geul
  if(berge&&K&&K.soort==='katrol'&&slee()>K.anker-30){W.x-=slee()-K.anker+30;W.v=Math.min(0,W.v);if(meldT<=0)zeg('THE SLED IS AT THE ANCHOR');}
  else if(!berge&&K&&K.soort==='katrol'&&wVoor()>K.anker-22){const te=wVoor()-(K.anker-12);if(te>0){W.x-=te;W.v=Math.min(0,W.v);}
   if(!bezig&&gat()>1.3)doe('Taking off the pulley',2.5,()=>{if(!K)return;K.soort='recht';K.anker=fAchter();K.v=0;K.l0=undefined;K.L=pad()+.05;ruis(.12,2400,.8);zeg('PULLEY IS OFF: STRAIGHT CABLE');});}
  if(!R&&!wasLos&&W.weg>.45){wasLos=true;if(!OPDRACHT.rups){zeg('IT\'S COMING LOOSE!');ruis(.7,420,1);}}
- if(R&&(R.kanon&&!R.los||moetKraan()))voorbij=false;else if(!voorbij&&gat()>.5)voorbij=true;
+ if(trekB()&&!moetKraan())voorbij=!!K||!!AN&&!AN.mee||fAchter()>OPDRACHT.wrak+190;else if(R&&(R.kanon&&!R.los||moetKraan()))voorbij=false;else if(!voorbij&&gat()>.5)voorbij=true;
  if(voorbij&&gat()<.05){const d=W.v-F.v;if(d>.5){schade+=d*d*7;ruis(.3,900,1);zeg('COLLISION!');}const u=(F.v*wagenM()+W.v*wrakT())/(wagenM()+wrakT());if(d>0)F.v=W.v=u;const te=(.05-gat())*PM;if(R)F.x+=te;else{F.x+=te*.6;W.x-=te*.4;}}
  // de rupsen draaien door als hij gas geeft en niet vooruitkomt; het voorwiel wordt niet aangedreven en rolt alleen mee
  const muur=(gas||rem)&&Math.abs(F.v)<.25&&Math.abs(F.v-v0)<.1*dt?(gas?1:-1):0,rups=muur||F.slip?(muur||F.slip)*2.4:F.v;F.band+=(rups-F.band)*Math.min(1,dt*(rups===F.v?20:5));F.fase+=F.band*PM*dt;F.rol+=F.v*PM*dt;W.fase+=W.v*PM*dt;F.T=Math.abs(K?T:S);
@@ -292,16 +296,17 @@ function graafIn(){const d=AN.x-F.x-NEUS-AN.lv;if(d<=0)return;AN.x-=d;AN.neer=Ma
 const neusT=()=>AN.x-F.x-NEUS;
 const bijAnker=()=>AN&&!AN.mee&&!AN.aan&&Math.abs(fAchter()-AN.x-ALEN)<34;
 // een klus voor de kraan, maar je hebt hem niet bij je
-const moetKraan=()=>!!OPDRACHT.kraan&&!kraan&&!(berge&&!OPDRACHT.kanon)&&!(R&&(R.op||R.vast)),bijDepot=()=>weg_&&!sleep&&!K&&!(R&&(R.loopt||R.gebracht))&&Math.abs(F.x-WS-170)<170&&stil();
-function acties(){if(stand!=='rij'||bezig)return [];if(bijDepot())return [{k:'KeyE',l:'E',n:'ENTER DEPOT',h:1,f:()=>{onderweg=true;werkplaatsIn();}}];if(R)return actiesR();if(laagKaart)return [{k:'KeyE',l:'E',n:'CLOSE REPORT',f:kaartDicht,h:1}];const r=[],s=stil(),dW=Math.abs(F.x-W.x)/PM;
+const moetKraan=()=>!!OPDRACHT.kraan&&!kraan&&!(OPDRACHT.kanon?!berge||anker:berge)&&!(R&&(R.op||R.vast)),bijDepot=()=>weg_&&!sleep&&!K&&!(R&&(R.loopt||R.gebracht))&&Math.abs(F.x-WS-170)<170&&stil();
+function acties(){if(stand!=='rij'||bezig)return [];if(bijDepot())return [{k:'KeyE',l:'E',n:'ENTER DEPOT',h:1,f:()=>{onderweg=true;werkplaatsIn();}}];if(R&&(!trekB()||moetKraan()))return actiesR();if(laagKaart)return [{k:'KeyE',l:'E',n:'CLOSE REPORT',f:kaartDicht,h:1}];const r=[],s=stil(),dW=Math.abs(F.x-W.x)/PM;
  if(gezien&&!wasLos)r.push({k:'KeyI',l:'I',n:'REPORT',f:kaartOpen});
  if(!gezien&&dW<23&&s)r.push({k:'KeyE',l:'E',n:'SCOUT',h:1,f:()=>doe('Scouting',3.5,()=>{gezien=true;kaartOpen();},{loop:true})});
  if(OPDRACHT.rups&&gezien&&W.ketting<1&&wStil()&&W.weg>.5){const q=rupsOp();if(!q)r.push({k:'KeyE',l:'E',n:'FIT THE TRACK',h:1,f:()=>doe('Pulling the track over and closing it',RT[3],()=>{const S=stelsel('pz3'),st=S.lus.length/S.n,d=(((-W.fase-S.iF+W.x+S.lus[S.iF].x-P3O-W.staart)%st)+st)%st;W.fase+=d>st/2?d-st:d;W.ketting=1;zeg('TRACK IS ON');},{rups:true,per:u=>{W.ketting=Math.max(.001,Math.min(.999,u));const q=rupsP(),n=Math.floor(q.d/9),h=Math.floor((bezig.T-RT[2]-.3)/.5);if(n!==bezig.rn){if(bezig.rn>=0)ruis(.04,3200,.2);bezig.rn=n;}if(h>=0&&h<4&&h!==bezig.hn){bezig.hn=h;toon(640+h*25,.12,'square',.06);ruis(.03,4200,.25);}}})});
   else if(q>0&&!K&&gat()>=WAARDE.rups.ruimte)r.push({k:'KeyE',l:'E',n:'LAY THE TRACK OUT AGAIN',h:1,f:()=>{const a=W.staart,b=W.x+WAARDE.rups.voor;doe('Dragging the track ahead',14,()=>{W.staart=b;W.weg=0;},{per:u=>{W.staart=mix(a,b,glad_(u));}});}});}
+ if(trekB())actiesL(r,s);
  if(AN&&!K&&!sleep&&s&&voorbij&&!F.graaf){if(AN.mee){if(gat()*PM>ALEN+10)r.push({k:'KeyE',l:'E',n:'SET THE GROUND ANCHOR',h:gezien&&fAchter()-ALEN>=ankerPlek()-6,f:ankerUit});}else if(AN.aan)r.push({k:'KeyX',l:'X',n:'UNHOOK FROM THE ANCHOR',f:()=>{AN.aan=false;}});else if(AN.neer<1&&neusT()>3&&neusT()<64)r.push({k:'KeyE',l:'E',n:'HOOK ON TO THE ANCHOR',h:1,f:()=>doe('Hooking on to the anchor',3,()=>{AN.aan=true;AN.lv=Math.max(LV,neusT()+2);ruis(.12,2600,.8);zeg('HOOKED ON: REVERSE');})});else if(bijAnker()&&W.x-60<modEind())r.push({k:'KeyT',l:'T',n:'TAKE THE ANCHOR BACK',f:ankerIn});}
  if(voorbij&&!K&&!sleep&&s&&!(AN&&(AN.mee||AN.aan))){
   if(W.ketting===1&&gat()<=2&&!F.graaf&&!inSloot()&&!(berge&&W.x-60<modEind()&&teVast()))r.push({k:'KeyE',l:'E',n:'ATTACH TOW BAR',h:1,f:()=>doe('Attaching tow bar',3.5,()=>{sleep={l:gat(),T:0};ruis(.12,2600,.9);zeg('TOW BAR ATTACHED');})});
-  else if(gat()>2&&gat()<62&&!(AN&&AN.neer<1)){r.push({k:'Digit1',l:'1',n:'STRAIGHT CABLE',f:()=>haak('recht')});if(!berge||AN&&AN.x>fAchter()-(kabelL*PM))r.push({k:'Digit2',l:'2',n:berge?'CABLE TO THE ANCHOR':'CABLE WITH PULLEY',h:berge,f:()=>haak('katrol')});}}
+  else if(gat()>2&&gat()<62&&!(AN&&AN.neer<1)){const kr_=trekB();if(!kr_||!berge)r.push({k:'Digit1',l:'1',n:kr_?'CABLE TO THE GUN':'STRAIGHT CABLE',h:kr_&&R.rand&&F.graaf,f:()=>haak('recht')});if(!berge&&!kr_||AN&&AN.x>fAchter()-(kabelL*PM))r.push({k:'Digit2',l:'2',n:berge?'CABLE TO THE ANCHOR':'CABLE WITH PULLEY',h:berge,f:()=>haak('katrol')});}}
  if(K&&inSloot()&&W.balken>0&&W.leg<=0&&W.x>Math.max(OPDRACHT.wrak,W.blok)+13)r.push({k:'KeyB',l:'B',n:'LOGS BEHIND TANK ('+W.balken+')',f:()=>{W.leg=1.5;}});
  if(K){if(!berge)r.push({k:'Space',l:'SPACE',n:'WINCH',h:1,vast:'lier'});r.push({k:'KeyR',l:'R',n:berge?hard?'SECOND GEAR':'FIRST GEAR':hard?'WINCH: FAST':'WINCH: SLOW',f:()=>{hard=!hard;}},{k:'KeyX',l:'X',n:'RELEASE CABLE',f:()=>doe('Slackening and releasing cable',2.5,()=>{K=null;},{vier:true})});}
  if(sleep&&s)r.push({k:'KeyX',l:'X',n:'DETACH TOW BAR',f:()=>doe('Detaching tow bar',2,()=>{sleep=null;})});
@@ -311,25 +316,33 @@ function acties(){if(stand!=='rij'||bezig)return [];if(bijDepot())return [{k:'Ke
 /* ---------- reparatie: motor wisselen met de kraan ----------
    De tank staat met zijn achterkant naar rechts (W.kant -1). De Blitz staat ernaast, een baan verder naar achteren.
    Hoogten in pixels boven de grond: MOT = van haakwiel tot onderkant motor, MB = halve breedte en MHO = hoogte van een motor. */
-let MOT=47,LUIKX=38,MHO=26,TD=7;const BAAN=6,MB=14,PLEK=[-45,-13],BC=[-32,47]; // TD = zo hoog boven de grond staat hij in de tank
-const kw=()=>berge?WAARDE.b3.kraan:WAARDE.kraan,bn=()=>berge?0:BAAN,blitzX=()=>OPDRACHT.wrak+(berge?134:124),B3A=-17,B3BAAN=8;
+let MOT=47,LUIKX=38,MHO=26,TD=7;const BAAN=6,MB=14,PLEK=[-45,-13],BC=[-32,47],KANTR=()=>OPDRACHT.bak?-1:1,naastR=()=>!!R&&!R.kanon&&(berge||!!OPDRACHT.bak); // TD = zo hoog boven de grond staat hij in de tank
+const kw=()=>berge?WB().kraan:WAARDE.kraan,bn=()=>berge||OPDRACHT.bak?0:BAAN,blitzX=()=>OPDRACHT.wrak+KANTR()*(berge||OPDRACHT.bak?134:124),BA=()=>vier?8:-17,B3BAAN=8;
 // hoeveel px de Bergepanzer III naar achteren is uitgeweken om naast de tank te komen
-const zij=()=>{if(!berge||!R||R.kanon)return 0;const W_=OPDRACHT.wrak;return B3BAAN*(F.x<W_?glad_(cl((F.x-W_+360)/160,0,1)):1-glad_(cl((F.x-W_-300)/160,0,1)));};
-const b3Plek=()=>(motX()+R.B.x+PLEK[1])/2-B3A,bijB3=()=>Math.abs(F.x-b3Plek())<=kw().ruim,NM=()=>OPDRACHT.bak?'gearbox':'engine';
+const zij=()=>{if(!naastR())return 0;const W_=OPDRACHT.wrak;return B3BAAN*(F.x<W_?glad_(cl((F.x-W_+360)/160,0,1)):1-glad_(cl((F.x-W_-300)/160,0,1)));};
+const b3Plek=()=>berge?motX()-BA()-WB().kraan.steil:motX()+34-KDX,rijK=()=>berge&&!!R&&!R.kanon&&Kr.stempel===1&&!Kr.vast, // rijK: met de kraan omhoog heel langzaam rijden
+ bijB3=()=>Math.abs(F.x-b3Plek())<=(berge?kw().ruim:11),NM=()=>OPDRACHT.bak?'gearbox':'engine';
 const staat=()=>R?Kr.stempel:0,motX=()=>W.x+LUIKX;
-function reparatie(){const b_=OPDRACHT.bak;[MOT,LUIKX,MHO,TD]=b_?[37,42,16,10]:[47,38,26,7];W.kant=b_?1:-1;R={dicht:!!b_,B:{x:blitzX(),v:0,h:0,y:hoog(OPDRACHT.wrak+110),fase:0,vies:.35},M:[{n:'oud',plek:'tank',dx:0},{n:'nieuw',plek:'bak',dx:PLEK[1]}],last:null,rust:false,stoot:0,pijn:0,vast:false,loopt:false,weg:false,warm:0};
- Object.assign(Kr,{hoek:21,L:ARM,steun:0,stempel:0,vast:true,hl:26,zw:0,zv:0,hv:0,lv:0,px:null,pv:0});for(let i=0;i<60;i++)houding(R.B,BC,0,1);}
+function reparatie(){const b_=OPDRACHT.bak;[MOT,LUIKX,MHO,TD]=b_?[37,-42,16,10]:[47,38,26,7];if(berge)MOT-=8;W.kant=-1;W.koe=b_?180:90;W.koeV=0;W.koeT=0;R={dicht:!!b_,B:{x:blitzX(),v:0,h:0,y:hoog(OPDRACHT.wrak+110),fase:0,vies:.35},M:[{n:'oud',plek:'tank',dx:0},{n:'nieuw',plek:'bak',dx:KANTR()*PLEK[1]}],last:null,rust:false,stoot:0,pijn:0,vast:false,loopt:false,weg:false,warm:0};
+ Object.assign(Kr,{hoek:21,L:ARM,steun:0,stempel:0,vast:true,hl:26,zw:0,zv:0,hv:0,lv:0,px:null,pv:0});for(let i=0;i<60;i++)houding(R.B,BC.map(q=>q*KANTR()).sort((a,b)=>a-b),0,1);}
 const lastH=()=>R.kanon?KMOT:MOT,plekM=m=>R.kanon?[W.x,W.y]:m.plek==='tank'?[motX()+m.dx,W.y-TD]:[R.B.x+m.dx,R.B.y-bn()-25]; // midden en onderkant van een motor die staat
-const tip=()=>{if(berge){const h=Kr.hoek*Math.PI/180,q=punt(F,B3A-Math.cos(h)*mix(39,kw().lengte,Kr.steun),mix(70,kw().hoog,Kr.steun));q[1]-=zij();return q;}const [x,y]=top_(Kr.hoek,Kr.L);return punt(F,KDX+x,KDY-y);};
+const armP=u=>{const w=WB().kraan,d=mix(w.rust,w.steil,u);return [d,w.voet+Math.sqrt(w.lengte**2-d*d)-B3BAAN*u];};
+const tip=()=>{if(berge){const [a,h]=armP(Kr.steun),q=punt(F,BA()+a,h);q[1]-=zij();return q;}const [x,y]=top_(Kr.hoek,Kr.L);const q=punt(F,KDX+x,KDY-y);q[1]-=zij();return q;};
 const haakNu=()=>{const [x,y]=tip();return [x-Math.sin(Kr.zw)*Kr.hl,y+Math.cos(Kr.zw)*Kr.hl];};
 /* botsvakken [links, rechts, bovenkant], opgemeten van de tekening. Het luik is 34 px breed, de motor 28: 3 px (14 cm) ruimte aan elke kant. */
-function vakken(){if(R.mun)return [[W.x-27,W.x+13,W.y-23]];if(R.kanon)return [[W.x-14,W.x+40,W.y-46]];const X=W.x,y=W.y,B=R.B.x,b=R.B.y-bn(),r=[...(OPDRACHT.bak?[[X-66,X+25,y-39],[X-18,X+16,y-52],[X-8,X+10,y-60],R.dicht?[X+25,X+59,y-36]:[X+25,X+59,y-TD],[X+59,X+64,y-29]]:[[X-66,X+21,y-39],[X-16,X+18,y-52],[X-10,X+8,y-60],[X+18,X+21,y-45],[X+21,X+55,y-7],[X+55,X+57,y-39],[X+57,X+66,y-29]]), // tank: dek, koepel, luik, achterrand, spatbord
+function vakken(){if(R.mun)return [[W.x-27,W.x+13,W.y-23]];if(R.kanon)return [[W.x-14,W.x+40,W.y-46]];const X=W.x,y=W.y,B=R.B.x,b=R.B.y-bn(),r=[...(OPDRACHT.bak?[[X-66,X+25,y-39],[X-18,X+16,y-52],[X-8,X+10,y-60],R.dicht?[X+25,X+59,y-36]:[X+25,X+59,y-TD],[X+59,X+64,y-29]]:[[X-66,X+21,y-39],[X-21,X+18,y-52],[X-10,X+8,y-60],[X+18,X+21,y-(berge?52:45)],[X+21,X+55,y-7],[X+55,X+57,y-39],[X+57,X+66,y-29]]), // tank: dek, koepel, luik, achterrand, spatbord
   [B-65,B-63,b-36],[B-63,B+12,b-25],[B+12,B+15,b-38],[B+15,B+71,b-46]];                                                                                            // Blitz: achterklep, vloer, voorschot, cabine
- for(const m of R.M)if(m.plek!=='haak'){const [a,q]=plekM(m);r.push([a-MB,a+MB,q-MHO]);}return r;}
+ if(OPDRACHT.bak)for(const [i,q] of r.entries()){const c=2*(i<6?X:B),a=q[0];q[0]=c-q[1];q[1]=c-a;}
+ for(const m of R.M)if(m.plek!=='haak'&&!m.diep){const [a,q]=plekM(m);r.push([a-MB,a+MB,q-MHO]);}return r;}
 const onder=(x,half)=>{let y=W.y;for(const [a,b,q] of vakken())if(b>x-half&&a<x+half&&q<y)y=q;return y;};
 const vloer=x=>R.kanon?kvloer(x):onder(x,MB-.1),haakVloer=x=>onder(x,2.5)-11; // waar rust de motor, en waar het haakwiel als de punt ergens op ligt
 function stootje(v){if(v<kw().stoot||R.pijn>0)return;R.pijn=.8;if(!R.last)return;R.stoot++;schade+=Math.min(15,v*.45);zeg('BUMP!');ruis(.18,900,1);toon(210,.25,'square',.08);}
-function hijs(dt){const w=kw(),vrij=!bezig,o={hoek:Kr.hoek,hl:Kr.hl,zw:Kr.zw};R.pijn-=dt;
+// met de last aan de haak rijden: zacht optrekken, anders gaat hij slingeren. Te ver weg gaat niet, en een last die nog ergens op staat houdt je tegen
+function kruip(dt){const w=kw(),i=hard?1:0,W_=OPDRACHT.wrak;let d=!bezig&&!laagKaart?((in_.gas?1:0)-(in_.rem?1:0))*w.kruip[i]:0;if(d<0&&F.x<W_+(OPDRACHT.bak?-170:5)||d>0&&F.x>W_+(OPDRACHT.bak?20:170)){d=0;if(meldT<=0)zeg('PACK UP THE CRANE FIRST');}
+ if(d&&R.rust&&Math.abs(Kr.zw)>.16&&Math.sign(d)===Math.sign(Kr.zw)){d=0;F.v=0;if(meldT<=0)zeg('LIFT IT FIRST');}F.v+=cl(d-F.v,-w.trek[i]*dt,w.trek[i]*dt);if(!d&&Math.abs(F.v)<.004)F.v=0;}
+// handtakel: elke schakel tikt over het kettingwiel, met een last eraan zwaarder en trager
+function ratel(dt){const q=Math.abs(Kr.lv)*dt;Kr.ph=(Kr.ph||0)+Kr.lv*dt;if(Math.abs(Kr.lv)<1)return;Kr.rt=(Kr.rt||0)+q;if(Kr.rt<.75)return;Kr.rt=0;Kr.rn=(Kr.rn||0)+1;const op=Kr.lv<0;ruis(.022,3600+Math.random()*1800,op?.3:.2);if(op)ruis(.03,1300,R.last?.32:.16,.018);if(Kr.rn%3===0)toon((R.last?820:1040)+Math.random()*140,.035,'triangle',.028);}
+function hijs(dt){if(berge)ratel(dt);const w=kw(),vrij=!bezig,o={hoek:Kr.hoek,hl:Kr.hl,zw:Kr.zw};R.pijn-=dt;
  let wh=vrij?((in_.gas?1:0)-(in_.rem?1:0))*w.draai:0;const wl=vrij?((in_.neer?1:0)-(in_.op?1:0))*w.haak*(R.last?.75:1):0;
  if(R.rust&&Math.abs(Kr.zw)>.22&&wh&&Math.sign(wh)===Math.sign(Kr.zw))wh=0;
  Kr.hv+=(wh-Kr.hv)*Math.min(1,dt/.3);Kr.lv+=(wl-Kr.lv)*Math.min(1,dt/.12);
@@ -337,54 +350,59 @@ function hijs(dt){const w=kw(),vrij=!bezig,o={hoek:Kr.hoek,hl:Kr.hl,zw:Kr.zw};R.
  const [px,py]=tip(),vx=Kr.px===null?0:(px-Kr.px)/dt,ax=Kr.px===null?0:cl((vx-Kr.pv)/dt,-150,150);Kr.px=px;Kr.pv=vx;
  if(R.rust){ // de last staat: de kabel wijst naar waar hij staat, tot je hem optilt
   const [x,y]=R.rustOp,bx=x,by=y-lastH();Kr.hl=Math.hypot(px-bx,py-by);Kr.zw=Math.asin(cl((px-bx)/Kr.hl,-.9,.9));Kr.zv=0;if(R.kanon&&R.zuig<1){zuigen(wl,dt);return;}if(Kr.lv>=-1)return;R.rust=false;R.mx=null;}
- Kr.hl=cl(Kr.hl+Kr.lv*dt,8,150);
+ Kr.hl=cl(Kr.hl+Kr.lv*dt,w.min||8,150);if(berge&&Kr.hl<=w.min)Kr.lv=Math.max(0,Kr.lv);
  const len=Kr.hl+(R.last?34:9);Kr.zv+=(-G*PM/len*Math.sin(Kr.zw)+ax/len-(R.last?.5:.9)*Kr.zv)*dt;Kr.zw+=Kr.zv*dt;
  const arm=R.last?R.kanon?40:30:0,af=()=>{const q=haakNu();return [q[0]-Math.sin(Kr.zw)*arm,q[1]+(R.last?lastH():0)];};let [mx,on]=af(),fl=(R.last?vloer:haakVloer)(mx);if(R.mx===null){R.mx=mx;R.on=Math.min(on,fl);} // net los: nog geen vorige plek om mee te vergelijken
- if(on>fl&&fl<R.on-1.5){ // zijwaarts tegen een rand: hij blijft ervoor hangen, ophijsen kan gewoon
-  stootje(Math.abs(mx-R.mx)/dt);mx=R.mx;const z=(tip()[0]-mx)/(Kr.hl+arm);if(Math.abs(z)>.3){Kr.hoek=o.hoek;Kr.hv=0;Kr.px=null;}Kr.zw=Math.asin(cl((tip()[0]-mx)/(Kr.hl+arm),-.9,.9));Kr.zv*=-.3;on=af()[1];fl=(R.last?vloer:haakVloer)(mx);}
- if(on>fl){if(R.last&&wl<0&&Kr.hl-(on-fl)>8){Kr.hl-=on-fl;Kr.zv*=1-Math.min(1,dt*4);}else if(R.last){stootje(Math.abs(mx-R.mx)/dt*.6);if(R.kanon&&Kr.lv>WAARDE.kraan.neer)stootje(Kr.lv);R.rust=true;R.rustOp=[mx,fl];Kr.lv=0;ruis(.1,500,.6);}else{Kr.hl=Math.max(8,Kr.hl-(on-fl));Kr.lv=Math.min(0,Kr.lv);Kr.zv*=1-Math.min(1,dt*6);}}
+ if(on>fl&&fl<R.on-(berge?.1:1.5)){ // zijwaarts tegen een rand: hij blijft ervoor hangen, ophijsen kan gewoon
+  stootje(Math.abs(mx-R.mx)/dt);mx=R.mx;const z=(tip()[0]-mx)/(Kr.hl+arm);if(Math.abs(z)>(berge?.12:.3)){if(berge){F.x-=F.v*PM*dt;F.v=0;}Kr.hoek=o.hoek;Kr.hv=0;Kr.px=null;}Kr.zw=Math.asin(cl((tip()[0]-mx)/(Kr.hl+arm),-.9,.9));Kr.zv*=-.3;on=af()[1];fl=(R.last?vloer:haakVloer)(mx);}
+ if(on>fl){if(R.last&&wl<0&&Kr.hl-(on-fl)>(w.min||8)){Kr.hl-=on-fl;Kr.zv*=1-Math.min(1,dt*4);}else if(R.last){stootje(Math.abs(mx-R.mx)/dt*.6);if(R.kanon&&Kr.lv>WAARDE.kraan.neer)stootje(Kr.lv);R.rust=true;R.rustOp=[mx,fl];Kr.lv=0;ruis(.1,500,.6);}else{Kr.hl=Math.max(8,Kr.hl-(on-fl));Kr.lv=Math.min(0,Kr.lv);Kr.zv*=1-Math.min(1,dt*6);}}
  R.on=Math.min(on,fl);R.mx=mx;}
 // welke motor kan nu aan de haak?
 function pakbaar(){if(R.last||Math.abs(Kr.zw)>.16||Math.abs(Kr.zv)>.35)return null;const [bx,by]=haakNu();return R.M.find(m=>!(R.dicht&&m.plek==='tank')&&m.plek!=='voorwagen'&&!(m.n==='nieuw'&&(R.vast||R.M[0].plek!=='bak'))&&!(m.n==='oud'&&m.plek==='bak')&&Math.abs(plekM(m)[0]-bx)<=kw().vat&&by>plekM(m)[1]-lastH()-8)||null;}
 // tijdens het vastmaken gaat de haak naar de hijsbalk toe
 function haakNaar(m){const l=Kr.hl,z=Kr.zw,[x,y]=plekM(m),[px,py]=tip(),L=Math.hypot(px-x,py-(y-lastH())),Z=Math.asin(cl((px-x)/L,-.9,.9));return u=>{const q=glad_(u);Kr.hl=mix(l,L,q);Kr.zw=mix(z,Z,q);};}
-const neerzet=()=>!R.last||!R.rust?null:Math.abs(R.rustOp[1]-W.y+TD)<1.5?'tank':R.rustOp[0]>R.B.x-65&&Math.abs(R.rustOp[1]-R.B.y+bn()+25)<1.5?'bak':null;
+const neerzet=()=>!R.last||!R.rust?null:Math.abs(R.rustOp[1]-W.y+TD)<1.5?'tank':KANTR()*(R.rustOp[0]-R.B.x)>-65&&Math.abs(R.rustOp[1]-R.B.y+bn()+25)<1.5?'bak':null;
 const glad_=q=>q*q*(3-2*q),deel_u=(u,a,b)=>glad_(cl((u-a)/(b-a),0,1));
-function kraanStand(q){if(berge){Kr.stempel=deel_u(q,0,.2);Kr.steun=deel_u(q,.1,.75);Kr.vast=q<.55;Kr.hoek=mix(180,104,deel_u(q,.55,1));Kr.hl=mix(10,24,deel_u(q,.55,1));Kr.zw=0;return;}const w=WAARDE.kraan;Kr.stempel=deel_u(q,0,.3);Kr.vast=q<.34;Kr.steun=deel_u(q,.5,.8);const h=deel_u(q,.36,1);Kr.hoek=mix(21,52,h);Kr.L=mix(ARM,w.lengte,h);Kr.hl=mix(20,26,h);Kr.zw=0;}
+function kraanStand(q){if(berge){Kr.stempel=deel_u(q,0,.2);Kr.steun=deel_u(q,.15,.8);Kr.vast=vier?Kr.steun<.95:q<.6;Kr.hoek=90;Kr.hl=mix(6,12,deel_u(q,.6,1));Kr.zw=0;return;}const w=WAARDE.kraan;Kr.stempel=deel_u(q,0,.3);Kr.vast=q<.34;Kr.steun=deel_u(q,.5,.8);const h=deel_u(q,.36,1);Kr.hoek=mix(21,52,h);Kr.L=mix(ARM,w.lengte,h);Kr.hl=mix(20,26,h);Kr.zw=0;}
 const zacht=()=>!berge&&[320,601].some(x=>ruw(F.x+kp([[x,253]])[0][0]-FO)===MOD);
-function uitklappen(){const z=zacht()&&F.balk<=0;if(Math.abs(F.h)>.06){zeg('NOT LEVEL ENOUGH FOR THE CRANE');return;}
+function uitklappen(){const z=zacht()&&F.balk<=0;if(Math.abs(F.h)>(berge?.12:.06)){zeg('NOT LEVEL ENOUGH FOR THE CRANE');return;}
  if(z)doe('Lowering the jacks',3,()=>{Kr.stempel=0;R.zacht=true;zeg('TOO SOFT: THE JACKS SINK IN');},{per:u=>{Kr.stempel=Math.min(1,Math.sin(u*Math.PI)*1.4);}});
- else doe('Setting up the crane',berge?11:8,()=>{kraanStand(1);Object.assign(Kr,{zv:0,hv:0,lv:0,px:null});R.on=-1e9;R.mx=haakNu()[0];F.balk=0;zeg('CRANE READY');},{per:kraanStand});}
-function inklappen(){const h=Kr.hoek,l=Kr.hl;doe('Packing up the crane',berge?9:7,()=>{kraanStand(0);Kr.hoek=21;Kr.L=ARM;if(R.op){R.los=true;zeg('NOW DRIVE AHEAD');}if(R.vast){R.loopt=true;zeg('THE PANZER RUNS! DRIVE AHEAD');start_(W,.85);}},{per:u=>{if(u<.25){Kr.hoek=mix(h,berge?104:52,glad_(u*4));Kr.hl=mix(l,berge?24:26,glad_(u*4));Kr.zw*=.95;}else kraanStand(1-(u-.25)/.75);}});}
+ else doe('Setting up the crane',vier?14:berge?11:8,()=>{kraanStand(1);if(berge)hard=false;Object.assign(Kr,{zv:0,hv:0,lv:0,px:null});R.on=-1e9;R.mx=haakNu()[0];F.balk=0;zeg('CRANE READY');},{per:kraanStand});}
+function inklappen(){const h=Kr.hoek,l=Kr.hl;doe('Packing up the crane',vier?11:berge?9:7,()=>{kraanStand(0);Kr.hoek=21;Kr.L=ARM;if(R.op){R.los=true;zeg('NOW DRIVE AHEAD');}if(R.vast){R.loopt=true;zeg('THE PANZER RUNS!');start_(W,.85);}},{per:u=>{if(u<.25){Kr.hoek=mix(h,berge?90:52,glad_(u*4));Kr.hl=mix(l,berge?12:26,glad_(u*4));Kr.zw*=.95;}else kraanStand(1-(u-.25)/.75);}});}
 function actiesR(){if(R.kanon)return actiesG();const r=[],s=stil(),opgesteld=Kr.stempel===1&&!Kr.vast;
- if(opgesteld){r.push({k:'ArrowUp',l:'▲',n:'HOOK UP',vast:'op'},{k:'ArrowDown',l:'▼',n:'HOOK DOWN',vast:'neer'});if(R.dicht){r.push({k:'KeyE',l:'E',n:'TAKE OFF THE FRONT PLATE',h:1,f:()=>doe('Unbolting the front plate',7,()=>{R.dicht=false;ruis(.25,900,1);toon(180,.3,'square',.05);zeg('THE GEARBOX IS OPEN');},{plek:LUIKX})});return r;}const m=pakbaar(),z=neerzet();
+ if(opgesteld){r.push({k:'ArrowUp',l:'▲',n:'HOOK UP',vast:'op'},{k:'ArrowDown',l:'▼',n:'HOOK DOWN',vast:'neer'});if(rijK())r.push({k:'KeyR',l:'R',n:hard?'CREEP: FAST':'CREEP: SLOW',f:()=>{hard=!hard;}});if(R.dicht){r.push({k:'KeyE',l:'E',n:'TAKE OFF THE FRONT PLATE',h:1,f:()=>doe('Unbolting the front plate',7,()=>{R.dicht=false;ruis(.25,900,1);toon(180,.3,'square',.05);zeg('THE GEARBOX IS OPEN');},{plek:LUIKX})});return r;}const m=pakbaar(),z=neerzet();
   if(m)r.push({k:'KeyE',l:'E',n:m.n==='oud'?'UNBOLT AND HOOK ON':'HOOK ON',h:1,f:()=>doe(m.n==='oud'?'Unbolting the old '+NM():'Hooking on the new '+NM(),m.n==='oud'?5:3,()=>{const p=plekM(m);m.plek='haak';R.last=m;R.rust=true;R.rustOp=p;R.on=p[1];R.mx=p[0];Kr.px=null;ruis(.12,2600,.8);zeg('HOOKED ON');},{loop:true,per:haakNaar(m)})});
-  if(z&&!(z==='tank'&&R.last.n==='nieuw'))r.push({k:'KeyE',l:'E',n:'UNHOOK',h:1,f:()=>doe('Unhooking',2.5,()=>losM(z))});
+  if(z&&stil()&&!(z==='tank'&&R.last.n==='nieuw'))r.push({k:'KeyE',l:'E',n:'UNHOOK',h:1,f:()=>doe('Unhooking',2.5,()=>losM(z))});
   if(z==='tank'&&R.last.n==='nieuw')r.push({k:'KeyE',l:'E',n:'BOLT '+NM().toUpperCase()+' DOWN',h:1,f:()=>doe('Bolting down the new '+NM(),6,()=>{losM(z);R.vast=true;R.weg=true;zeg('THE BLITZ LEAVES WITH THE OLD '+NM().toUpperCase());start_(R.B,1.35);},{loop:true})});
   if(!R.last&&(R.vast||R.M[0].plek==='tank'&&!pakbaar()))r.push({k:'KeyX',l:'X',n:'PACK UP CRANE',h:R.vast,f:inklappen});return r;}
- if(s&&!R.vast&&(berge?bijB3():kraan&&voorbij&&gat()<=WAARDE.kraan.ver))r.push({k:'KeyE',l:'E',n:'SET UP CRANE',h:1,f:uitklappen});
+ if(s&&!R.vast&&(naastR()&&(berge||kraan)?bijB3():kraan&&voorbij&&gat()<=WAARDE.kraan.ver))r.push({k:'KeyE',l:'E',n:'SET UP CRANE',h:1,f:uitklappen});
  if(s&&F.balk<=0&&(R.zacht&&zacht()||aandeel(F,FT)>.3))r.push({k:'KeyB',l:'B',n:berge?'LOGS UNDER TRACKS':'LOGS UNDER TRUCK',f:()=>doe('Laying logs',6,()=>{F.balk=14;F.zak=0;zeg('LOGS ARE DOWN');},{balk:true})});
  return r;}
-function losM(z){const m=R.last;m.plek=z;m.dx=R.rustOp[0]-(z==='bak'?R.B.x:motX());R.last=null;R.rust=false;Kr.hl-=4;Kr.zw=Kr.zv=0;Kr.px=null;R.on=-1e9;R.mx=R.rustOp[0];ruis(.1,2200,.6);}
-function doelR(){if(moetKraan())return bijDepot()?(R.kanon?'Enter the depot (E) and take the crane truck':'Enter the depot (E) and take something with a crane'):F.x>OPDRACHT.wrak-1000||weg_&&F.v<-.1?(R.kanon?'This needs the crane truck.':'This needs a crane.')+' Reverse to the depot: '+Math.max(0,Math.round((F.x-WS-170)/PM))+' m':'Drive to the site: '+Math.round((OPDRACHT.wrak-F.x)/PM)+' m';if(R.kanon)return doelG();const oud=R.M[0],d=(motX()-F.x)/PM;
- if(R.loopt){if(W.kant<0)return 'Drive ahead. The Panzer turns around and follows you';const a=(WP-W.x)/PM;return F.x>WP+200?'Stop here. Wait for the Panzer to catch up':'Lead the Panzer to the depot: '+Math.round(a)+' m';}
+function losM(z){const m=R.last;m.plek=z;m.dx=R.rustOp[0]-(z==='bak'?R.B.x:motX());m.diep=berge&&z==='bak';if(m.diep)zeg('THE CREW ROLLS IT ASIDE');R.last=null;R.rust=false;Kr.hl-=4;Kr.zw=Kr.zv=0;Kr.px=null;R.on=-1e9;R.mx=R.rustOp[0];ruis(.1,2200,.6);}
+function doelR(){if(moetKraan())return bijDepot()?(R.kanon?'Enter the depot (E) and take a truck with a winch or crane, or buy the ground anchor':'Enter the depot (E) and take something with a crane'):F.x>OPDRACHT.wrak-1000||weg_&&F.v<-.1?(R.kanon?'Too heavy without a ground anchor.':'This needs a crane.')+' Reverse to the depot: '+Math.max(0,Math.round((F.x-WS-170)/PM))+' m':'Drive to the site: '+Math.round((OPDRACHT.wrak-F.x)/PM)+' m';if(trekB())return doelL();if(R.kanon)return doelG();const oud=R.M[0],d=(motX()-F.x)/PM;
+ if(R.loopt){if(W.koe>0)return 'The Panzer turns its gun to the front';if(!R.gebracht)return 'The Panzer goes back to the front';const d=(WP+170-F.x)/PM;return d>3?'The Panzer fights on. Drive on to the depot: '+Math.round(d)+' m':d<-3?'Too far! Reverse to the depot':'Stop here at the depot';}
  if(R.vast)return Kr.stempel?'New '+NM()+' is in! Pack up the crane (X)':'Pack up';
- if(Kr.stempel===1&&!Kr.vast){if(R.dicht)return 'Take the front plate off (E)';if(!R.last){const m=R.M[oud.plek==='tank'?0:1],[a,b]=plekM(m),[x,y]=haakNu();if(!pakbaar()&&y>b-MOT-14&&Math.abs(a-x)>kw().vat&&Math.abs(a-x)<60)return 'Move the hook a little to the '+(a<x?'left (←)':'right (→)');}if(!R.last)return pakbaar()?'Hook on the '+NM()+' (E)':oud.plek==='tank'?'Lower the hook onto the '+NM()+' in the tank':'Lower the hook onto the new '+NM()+' on the Blitz';
+ if(Kr.stempel===1&&!Kr.vast){if(R.dicht)return 'Take the front plate off (E)';if(!R.last){const m=R.M[oud.plek==='tank'?0:1],[a,b]=plekM(m),[x,y]=haakNu();if(!pakbaar()&&y>b-MOT-14&&Math.abs(a-x)>kw().vat&&Math.abs(a-x)<60)return berge?a<x?'Creep back a little (←)':'Creep ahead a little (→)':'Move the hook a little to the '+(a<x?'left (←)':'right (→)');}if(berge&&!R.last&&!pakbaar()){const [a]=plekM(R.M[oud.plek==='tank'?0:1]),x=tip()[0];if(Math.abs(a-x)>kw().vat)return (a<x?'Creep back (←)':'Creep ahead (→)')+' until the hook hangs above the '+(oud.plek==='tank'?'':'new ')+NM()+': '+kom(Math.abs(a-x)/PM)+' m';}if(!R.last)return pakbaar()?'Hook on the '+NM()+' (E)':oud.plek==='tank'?'Lower the hook onto the '+NM()+' in the tank':'Lower the hook onto the new '+NM()+' on the Blitz';
   if(R.rust&&!neerzet())return 'It rests on an edge. Lift it and line it up again';
+  if(berge&&!neerzet()){const o=R.last.n==='oud',a=o?R.B.x+KANTR()*PLEK[0]:motX(),x=tip()[0],b=W.y-haakNu()[1]-MOT;if(Math.abs(a-x)>4)return b<(OPDRACHT.bak?31:40.5)?'Hoist it clear of the tank (▲)':(a<x?'Creep back (←)':'Creep ahead (→)')+(o?' to the Blitz: ':' to the tank: ')+kom(Math.abs(a-x)/PM)+' m. Gently, it swings';return 'Lower it '+(o?'onto the Blitz':'into the tank')+' (▼)';}
   if(R.last.n==='oud')return neerzet()==='bak'?'Unhook the old '+NM()+' (E)':'Lift the old '+NM()+' out and set it on the Blitz';return neerzet()==='tank'?'Bolt the '+NM()+' down (E)':'Lower the new '+NM()+' into the tank. Keep it steady';}
  if(R.zacht&&zacht()&&F.balk<=0)return 'The jacks need firm ground. Lay logs (B)';
- if(berge){const d=(b3Plek()-F.x)/PM;return bijB3()?stil()?'Set up the crane (E)':'Stop here':d>9?'Drive to the tank: '+Math.round(d)+' m':d>0?'Drive up beside the tank: '+kom(d)+' m':'Too far. Reverse gently: '+kom(-d)+' m';}
+ if(naastR()){const d=(b3Plek()-F.x)/PM;return bijB3()?stil()?'Set up the crane (E)':'Stop here':d>9?'Drive to the tank: '+Math.round(d)+' m':d>0?'Drive up beside the tank: '+kom(d)+' m':'Too far. Reverse gently: '+kom(-d)+' m';}
  if(!voorbij)return F.x<W.x?'Drive past the tank: '+Math.max(0,Math.round((W.x+W_VOOR-F_ACHTER-F.x)/PM))+' m':'Drive a little further, clear of the tank';
  return gat()>WAARDE.kraan.ver?'Reverse gently up to the tank: '+kom(Math.max(0,gat()-.7))+' m':stil()?'Set up the crane (E)':'Stop here';}
 function stapR(dt){W.weg=9;
  if(Kr.stempel===1&&!Kr.vast&&!(bezig&&bezig.per))hijs(dt);if(R.kanon){stapG(dt);return;}
  // de Blitz brengt de oude motor naar de werkplaats
- const B=R.B;if(R.weg){R.warm+=dt;const d=(WP-165-B.x)/PM,w=R.warm<2.5?0:Math.min(stof([7.5,5,4],B.x),Math.sqrt(2*1.2*Math.max(0,d)));B.v+=cl(w-B.v,-2*dt,.9*dt);B.x+=B.v*PM*dt;B.fase+=B.v*PM*dt;}houding(B,BC,ruw(B.x)===MOD?3:0,Math.min(1,dt*8));
- // de tank keert buiten beeld en rijdt dan achter de speler aan
- if(R.loopt){if(W.kant<0){W.v=0;if(W.x+110<F.x-VW*.4+cam.d&&W.x+110<cam.x+(pauze?1e9:0)){W.kant=1;}}
-  else{const g_=gat(),w=Math.min(cl((g_-4.5)*.6,0,stof([7.5,6,4.5],W.x)),Math.sqrt(2*1.5*Math.max(0,(WP+40-W.x)/PM)));W.v=Math.max(0,W.v+cl(w-W.v,-3*dt,1.1*dt));if(g_<1.2)W.v=0;W.x+=W.v*PM*dt;}
-  if(stand==='rij'&&W.kant>0&&Math.abs(W.x-WP)<220&&stil()&&Math.abs(W.v)<.05&&!in_.gas)klaar();}
- else W.v=0;}
+ const B=R.B,k_=KANTR();if(R.weg){R.warm+=dt;const d=k_>0?(WP-165-B.x)/PM:(B.x-WS-165)/PM,w=R.warm<2.5?0:Math.min(stof([9.7,5,4],B.x),Math.sqrt(2*1.2*Math.max(0,d)));B.v=k_*(k_*B.v+cl(w-k_*B.v,-2*dt,.9*dt));B.x+=B.v*PM*dt;B.fase+=B.v*PM*dt;}houding(B,k_>0?BC:[-BC[1],-BC[0]],ruw(B.x)===MOD?3:0,Math.min(1,dt*8));
+ if(R.loopt&&W.koe>0){ // eerst de motor laten lopen, dan de koepel naar voren (halve slag in 10 s), pas daarna rijden
+  W.v=0;W.koeT+=dt;if(W.koeT>2.2){const w=Math.min(18,6+W.koe*2.2);W.koeV+=cl(w-W.koeV,-40*dt,14*dt);W.koe=Math.max(0,W.koe-W.koeV*dt);W.koeG=(W.koeG||0)-dt;if(W.koeG<=0){W.koeG=.16;toon(58+W.koeV*2.6,.26,'triangle',.035);ruis(.12,420,.1);}if(!W.koe){W.koeV=0;ruis(.09,700,.7);toon(120,.14,'square',.035);}}}
+ else if(R.loopt&&R.uit)W.v=0;
+ else if(R.loopt){ // de commandant zwaait, dan rijdt hij weg. Hij staat al met zijn neus naar het front
+  R.groet=(R.groet||0)+dt;if(R.groet>1.6&&!R.gebracht){R.gebracht=true;R.sch=schade;zeg('REPAIRED. BACK TO THE FRONT');}
+  const w=R.gebracht?-stof([6.9,4.5,3],W.x):0;W.v+=cl(w-W.v,-.9*dt,1.5*dt);W.x+=W.v*PM*dt;
+  if(R.gebracht&&(W.x<cam.x-700||W.x<200)){R.uit=true;W.v=0;}}
+ if(R.gebracht&&stand==='rij'&&Math.abs(F.x-WP-170)<170&&stil()&&!in_.gas)klaar();
+ if(!R.loopt)W.v=0;}
 /* ---------- kanon uit de krater ----------
    W is hier het kanon: W.x is het hijspunt, het wiel zit 8 px links, de poten liggen 76 px rechts op de voorwagen (R.vw = plek van dat wiel).
    Alles staat een baan dichter bij de kijker dan de wagen (R.baan 1); na het koppelen hangt het er recht achter (0). */
@@ -412,7 +430,29 @@ function doelM(){if(!sleep)return gat()>1?'Reverse gently to the ammo trailer: '
 // de modder houdt het kanon vast: korte rukjes werken het los, in een keer doortrekken laat het losschieten
 function zuigen(wl,dt){R.trek=cl(R.trek+(wl<0?dt*.6:-dt*.5),0,1);R.zuig+=Math.max(0,R.trek-.25)*dt*.45;if(R.trek>.3&&Math.random()<R.trek*.25)spat(W.x-8+(Math.random()-.5)*34,0,26);
  if(R.trek>=1)R.zuig=1;if(R.zuig>=1){Kr.zv=Math.max(.08,(R.trek-.45)*1.15);R.rust=false;Kr.lv=-6;R.druip=5;zeg(R.trek>.8?'IT TEARS LOOSE!':'IT IS FREE');ruis(.7,420,1);for(let i=0;i<26;i++)spat(W.x-8+(Math.random()-.5)*40,0,60);R.trek=0;}}
-function stapG(dt){W.v=0;if(R.last){if(R.rust)[W.x,W.y]=R.rustOp;else{W.x=R.mx;W.y=R.on;}const w=R.rust?(kdiep(W.x-8)>5?-.16:0):-Kr.zw*.35;W.h+=(w-W.h)*Math.min(1,dt*(R.rust?6:2.2));
+/* Zonder kraan: de kabel zit om de as (W_VOOR -8). Het wiel moet door de zuigende prut, tegen de kraterwand op en over de rand; de poten slepen mee tot naast de voorwagen.
+   Balken op de rand (R.rand) laten de kabel rollen; zonder balken snijdt hij in de klei. W.blok = balken achter de wielen. */
+const vloerL=x=>{let y=1e9;for(const k of [-16,-8,0])y=Math.min(y,kgrond(x+k)+kdiep(x+k));return y;},boven=()=>Math.abs(W.x+KPOOT-R.vw)<=WAARDE.kraan.vat;
+function stapL(dt){const w=WAARDE.krater,m=WAARDE.kanon,T=K?K.T*(K.soort==='katrol'?WB().katrol:1):0,q=(vloerL(W.x+5)-vloerL(W.x-5))/10,sl=q/Math.hypot(1,q),in_k=kdiep(W.x-8)>2,snijdt=K&&K.T>1&&in_k&&!R.rand;R.wg=R.wg||0;
+ W.v=duw(W.v,m,m*sl+T,m*(in_k?w.rol:w.vlak)+w.poten+w.zuig*cl(1-R.wg/.35,0,1)+(snijdt?w.rand:0),dt);W.v=Math.max(W.v,-.9);
+ if(snijdt){K.slijt+=K.T*dt*w.snij;if(meldT<=0&&!R.zei){R.zei=true;zeg('THE CABLE CUTS INTO THE EDGE');}if(Math.random()<dt*5)spat(OPDRACHT.wrak+24,20,16);}
+ const max=R.vw-KPOOT+6,min=Math.max(OPDRACHT.wrak-14,W.blok),n=W.x+W.v*PM*dt;
+ if(n>max){if(W.v>w.stoot){R.stoot++;schade+=W.v*22;ruis(.25,500,1);zeg('IT HITS THE LIMBER!');}W.x=max;W.v=0;}else if(n<min){if(W.v<-.6){schade+=3;ruis(.25,400,.9);}W.x=min;W.v=0;}
+ if(Math.abs(W.v)>.02){R.wg+=Math.abs(W.v)*dt;if(in_k&&Math.random()<dt*9)spat(W.x-8+(Math.random()-.5)*30,0,22);}
+ R.trek=K&&K.T>7&&R.wg<.35?.5:0;if(!wasLos&&R.wg>.35){wasLos=true;R.zuig=1;zeg('IT\'S COMING LOOSE!');ruis(.7,420,1);for(let i=0;i<22;i++)spat(W.x-8+(Math.random()-.5)*40,0,55);}
+ if(W.leg>0){W.leg-=dt;if(W.leg<=0){W.blok=W.x;W.balken--;ruis(.16,700,.9);zeg('LOGS ARE IN PLACE');}}
+ if(!(bezig&&bezig.poten)){const y=vloerL(W.x),h=.1+Math.atan((kgrond(W.x+KPOOT)+kdiep(W.x+KPOOT)-y)/84)*1.1;W.y+=(y-W.y)*Math.min(1,dt*20);W.h+=(h-W.h)*Math.min(1,dt*6);}}
+function potenOp(){doe('Lifting the trails onto the limber',9,()=>{K=null;R.M[0].plek='voorwagen';R.op=R.los=true;R.zuig=1;R.trek=0;W.blok=-1e9;W.y-=KBAAN;W.x=R.vw-KPOOT;W_VOOR=114;ruis(.12,2200,.8);zeg('THE GUN SITS ON ITS LIMBER');},{poten:true,x0:W.x,per:u=>{W.v=0;const q=glad_(cl((u-.25)/.6,0,1));W.x=mix(bezig.x0,R.vw-KPOOT,q);W.y=vloerL(W.x);W.h=.1*(1-q)-Math.sin(q*Math.PI)*.05;}});}
+function actiesL(r,s){if(s&&gezien&&!K&&!R.rand&&!(AN&&AN.aan)&&wasLos===false&&aandeel(F,FT)<=.3)r.push({k:'KeyB',l:'B',n:'BEAMS ON THE EDGE',h:voorbij&&(!AN||!AN.mee),f:()=>doe('Laying beams on the edge of the crater',7,()=>{R.rand=true;ruis(.16,700,.9);zeg('THE CABLE WILL ROLL OVER THE BEAMS');},{rand:true})});
+ if(boven()&&wStil())r.push({k:'KeyE',l:'E',n:'LIFT TRAILS ONTO LIMBER',h:1,f:potenOp});
+ else if(K&&W.balken>0&&W.leg<=0&&kdiep(W.x-8)>2&&W.x>Math.max(OPDRACHT.wrak,W.blok)+9)r.push({k:'KeyB',l:'B',n:'LOGS BEHIND WHEELS ('+W.balken+')',f:()=>{W.leg=1.5;}});}
+function doelL(){const dW=(W.x-F.x)/PM;if(boven()&&wStil())return 'Lift the trails onto the limber (E)';if(!gezien)return dW>23?'Drive to the crater: '+Math.round(dW)+' m':dW>-23?dW>7?'Stop before the mud and scout the gun (E)':'Scout the gun (E)':'The gun is behind you. Reverse';
+ if(!K&&F.zak>.9&&F.balk<=0&&stil()&&aandeel(F,FT)>.3)return 'Your tracks have sunk in. Put logs under them (B)';
+ if(!voorbij)return F.graaf?'Too close to the limber. Dig out (G)':'Drive past the crater and the limber: '+Math.max(1,Math.ceil((OPDRACHT.wrak+192-fAchter())/PM))+' m';
+ if(K)return W.leg>0?'The crew is laying the logs...':W.v<-.03?'It rolls back! '+(berge?'Give gas (→)':'Winch (SPACE)')+(W.balken?' or lay logs (B)':''):kdiep(W.x-8)>2?(berge?'Pull it over the edge (→)':'Winch it over the edge'):'Now gently, up to the limber: '+kom(Math.max(0,(R.vw-KPOOT-W.x)/PM))+' m';
+ if(berge){const q=doelT();if(q&&!(AN&&!AN.mee&&AN.neer>=1&&!R.rand))return q.replace('the tank needs','the gun needs').replace('the wreck','the gun');}
+ if(!R.rand&&!wasLos)return 'Lay beams on the edge (B), or the cable cuts into the mud';if(!berge&&!F.graaf&&!wasLos)return 'Dig in (G), the mud holds the gun fast';return gat()>=62?'Too far away. Reverse to the gun':'Run out the cable ('+(berge?2:1)+')';}
+function stapG(dt){if(!R.breng)W_VOOR=trekB()?-8:114;if(trekB()){stapL(dt);return;}W.v=0;if(R.last){if(R.rust)[W.x,W.y]=R.rustOp;else{W.x=R.mx;W.y=R.on;}const w=R.rust?(kdiep(W.x-8)>5?-.16:0):-Kr.zw*.35;W.h+=(w-W.h)*Math.min(1,dt*(R.rust?6:2.2));
   if(!R.rust&&R.druip>0){R.druip-=dt;if(Math.random()<dt*22)deel.push({x:W.x-20+Math.random()*30,y:W.y-4,vx:0,vy:10,l:.6,k:MODDER[1+Math.random()*3|0],s:1+(Math.random()*2|0)});}}}
 const kplek=()=>OPDRACHT.wrak+141; // hier moet de FAMO staan om zowel de krater als de voorwagen te halen
 /* wegbrengen: eerst met het kanon voorbij de kuil rijden, dan achteruit; het schuift daarbij van de weg de kuil in (R.baan van 0 naar 1) */
@@ -423,7 +463,7 @@ function doelB(){const S=OPDRACHT.stel;if(R.gebracht){const d=(WP+170-F.x)/PM;if
  const d=(S-W.x)/PM;if(!R.in)return d>12?'Tow the gun to the battery: '+Math.round(d)+' m. Slow down on rough ground':'Drive past the pit: '+Math.max(1,Math.ceil((S+KUIL-W.x)/PM))+' m';
  return inKuil()?stil()?'Unhitch the gun (E)':'Stop here':d<0?'Reverse the gun into the pit: '+kom(-d)+' m':'Too far back. Drive ahead a little';}
 function actiesG(){if(R.mun)return actiesM();const r=[],s=stil(),op=Kr.stempel===1&&!Kr.vast;if(R.gebracht)return r;if(R.breng&&sleep){if(s&&inKuil())r.push({k:'KeyE',l:'E',n:'UNHITCH THE GUN',h:1,f:()=>{ploegAf();doe('Unhitching the gun',4,()=>{sleep=null;R.gebracht=true;ploegStel();ruis(.12,2200,.8);zeg('GUN IN POSITION');});}});return r;}
- if(op){r.push({k:'ArrowUp',l:'▲',n:'HOOK UP',vast:'op'},{k:'ArrowDown',l:'▼',n:'HOOK DOWN',vast:'neer'});const m=pakbaar();
+ if(s&&F.graaf)r.push({k:'KeyG',l:'G',n:'DIG OUT',h:1,f:()=>doe('Digging out',3,()=>{F.graaf=false;})});if(op){r.push({k:'ArrowUp',l:'▲',n:'HOOK UP',vast:'op'},{k:'ArrowDown',l:'▼',n:'HOOK DOWN',vast:'neer'});const m=pakbaar();
   if(m)r.push({k:'KeyE',l:'E',n:'SLING THE GUN',h:1,f:()=>doe('Slinging the gun',5,()=>{const p=plekM(m);m.plek='haak';R.last=m;R.rust=true;R.rustOp=p;R.on=p[1];R.mx=p[0];Kr.px=null;ruis(.12,2600,.8);zeg('SLINGS ARE ON');},{loop:true,per:haakNaar(m)})});
   if(opVw())r.push({k:'KeyE',l:'E',n:'LOCK TRAILS TO LIMBER',h:1,f:()=>{const x=W.x;doe('Locking the trails to the limber',5,()=>{const m=R.last;m.plek='voorwagen';R.last=null;R.rust=false;R.op=true;Kr.hl-=4;Kr.zw=Kr.zv=0;Kr.px=null;R.on=-1e9;R.mx=W.x;ruis(.12,2200,.8);zeg('THE GUN SITS ON ITS LIMBER');},{per:u=>{W.x=mix(x,R.vw-KPOOT,glad_(u));R.rustOp[0]=W.x;}});}});
   if(!R.last&&(R.op||!m))r.push({k:'KeyX',l:'X',n:'PACK UP CRANE',h:R.op,f:inklappen});return r;}
@@ -433,6 +473,7 @@ function actiesG(){if(R.mun)return actiesM();const r=[],s=stil(),op=Kr.stempel==
 const opVw=()=>R.last&&R.rust&&R.zuig>=1&&Math.abs(R.rustOp[0]+KPOOT-R.vw)<=WAARDE.kraan.vat;
 function doelG(){if(R.breng)return doelB();if(sleep){const d=(WP-W.x)/PM;return Math.abs(d)<150/PM?'Stop here: the gun has arrived':d<0?'Too far! Reverse to the depot':'Tow the gun to the depot: '+Math.round(d)+' m. Slow down on rough ground';}
  if(R.op&&Kr.stempel)return 'Pack up the crane (X)';
+ if(R.op&&F.graaf)return 'Dig out (G)';
  if(R.op){if(!voorbij)return 'Drive ahead, clear of the limber: '+kom(Math.max(0,.6-gat()))+' m';return gat()>1?'Reverse gently to the limber: '+kom(Math.max(0,gat()-.5))+' m':stil()?'Couple the limber (E)':'Stop here';}
  if(Kr.stempel===1&&!Kr.vast){if(!R.last){const [x,y]=haakNu();return pakbaar()?'Sling the gun (E)':Math.abs(x-W.x)>WAARDE.kraan.vat?'Bring the hook above the gun wheel: '+(W.x<x?'left (←)':'right (→)'):'Lower the hook to the gun';}
   if(R.zuig<1)return 'The mud holds it. Work it loose with short pulls (▲)';if(opVw())return 'Lock the trails to the limber (E)';
@@ -443,11 +484,12 @@ function doelG(){if(R.breng)return doelB();if(sleep){const d=(WP-W.x)/PM;return 
 const kom=(v,n=1)=>v.toFixed(n);
 function kaartOpen(){laagKaart=true;in_.gas=in_.rem=in_.lier=in_.op=in_.neer=0;const w=WAARDE,rij=(a,b)=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>',S_=OPDRACHT.greppel,op_=w.pz*DAL/190;
  if(S_){$('kaart').innerHTML='<h3>SCOUT REPORT</h3><table>'+rij('Panzer IV Ausf. H, in the ditch',w.pz+' t')+rij('Pull needed on the bank','about '+Math.round(op_+w.pz*w.helling)+' t')+rij('At the edge of the road','about '+Math.round(op_+w.pz*w.helling+w.rand)+' t')+rij('Every slide back digs it in','up to + '+kom(w.pz*w.glijMax)+' t')+rij('Logs to put behind the tracks','3 sets')+'</table><hr><table>'
-  +(berge?rij('Bergepanzer III pulls on firm ground',kom(w.b3.m*w.b3.grip[1])+' t')+rij('With ground anchor and pulley sled','x '+kom(w.b3.katrol)+', a third of the speed')+rij('Cable on board',kabelL+' m')+rij('Cable snaps above',w.breek+' t'):rij('FAMO winch, brake is worn',w.lier+' t')+rij('With pulley: '+kom(w.katrol)+' x force, half speed','2 x cable')+rij('Cable on the drum',kabelL+' m')+rij('Cable snaps above',w.breek+' t')+rij('FAMO holds on the road',kom(w.famo*w.grip[0])+' t')+rij('Digging in','+ '+w.ingraven+' t'))+'</table>';$('kaart').style.display='block';return;}
+  +(berge?rij('Bergepanzer '+(vier?'IV':'III')+' pulls on firm ground',kom(WB().m*WB().grip[1])+' t')+rij('With ground anchor and pulley sled','x '+kom(WB().katrol)+', a third of the speed')+rij('Cable on board',kabelL+' m')+rij('Cable snaps above',w.breek+' t'):rij('FAMO winch, brake is worn',w.lier+' t')+rij('With pulley: '+kom(w.katrol)+' x force, half speed','2 x cable')+rij('Cable on the drum',kabelL+' m')+rij('Cable snaps above',w.breek+' t')+rij('FAMO holds on the road',kom(w.famo*w.grip[0])+' t')+rij('Digging in','+ '+w.ingraven+' t'))+'</table>';$('kaart').style.display='block';return;}
+ if(krater()){const q=w.krater;$('kaart').innerHTML='<h3>SCOUT REPORT</h3><table>'+rij('15 cm sFH 18, in a shell crater',kom(w.kanon)+' t')+rij('Mud suction, until it breaks loose','+ '+kom(q.zuig)+' t')+rij('Pull needed to start','about '+Math.round(w.kanon*(q.rol+.28)+q.poten+q.zuig)+' t')+rij('Cable cutting into the bare edge','+ '+kom(q.rand)+' t, and it wears')+rij('Logs to put behind the wheels','3 sets')+'</table><hr><table>'+(berge?rij('Bergepanzer '+(vier?'IV':'III')+' pulls on the road',kom(WB().m*WB().grip[0])+' t')+rij('With ground anchor and pulley sled','x '+kom(WB().katrol)+', a third of the speed'):rij('FAMO winch, brake is worn',w.lier+' t')+rij('FAMO holds on the road',kom(w.famo*w.grip[0])+' t')+rij('Digging in','+ '+w.ingraven+' t'))+rij('Cable snaps above',w.breek+' t')+'</table>';$('kaart').style.display='block';return;}
  if(OPDRACHT.rups){$('kaart').innerHTML='<h3>SCOUT REPORT</h3><table>'+rij('Panzer III Ausf. M, track thrown',kom(w.pz3)+' t')+rij('Pull needed on bare wheels','about '+Math.round(w.pz3*w.rups.kaal+w.zuig)+' t')+rij('Pull needed on the track','about '+Math.round(w.pz3*w.rups.op)+' t')+rij('It has to move','about '+kom((w.rups.voor-P3C[0]+10)/PM)+' m')+rij('Last wheel must stop on the last links','within '+Math.round((w.rups.speling[1]-w.rups.speling[0])/PM*100)+' cm')+'</table><hr><table>'
-  +(berge?rij('Bergepanzer III pulls on firm ground',kom(w.b3.m*w.b3.grip[1])+' t')+rij('With ground anchor and pulley sled','x '+kom(w.b3.katrol)+', a third of the speed')+rij('Cable on board',kabelL+' m')+rij('Cable snaps above',w.breek+' t'):rij('FAMO winch',w.lier+' t')+rij('Cable on the drum',kabelL+' m')+rij('Cable snaps above',w.breek+' t')+rij('The loose track needs ahead of the tank',w.rups.ruimte+' m'))+'</table>';$('kaart').style.display='block';return;}
+  +(berge?rij('Bergepanzer '+(vier?'IV':'III')+' pulls on firm ground',kom(WB().m*WB().grip[1])+' t')+rij('With ground anchor and pulley sled','x '+kom(WB().katrol)+', a third of the speed')+rij('Cable on board',kabelL+' m')+rij('Cable snaps above',w.breek+' t'):rij('FAMO winch',w.lier+' t')+rij('Cable on the drum',kabelL+' m')+rij('Cable snaps above',w.breek+' t')+rij('The loose track needs ahead of the tank',w.rups.ruimte+' m'))+'</table>';$('kaart').style.display='block';return;}
  $('kaart').innerHTML='<h3>SCOUT REPORT</h3><table>'+rij('Panzer IV Ausf. H, engine dead',w.pz+' t')+rij('Stuck in mud up to its belly',(w.buik*100)+'% of its weight')+rij('Mud suction, until it breaks loose','+ '+kom(w.zuig)+' t')+rij('Ground under the wreck','level')+rij('Firm ground to the right of the wreck','from '+Math.round((modEind()-W.x-W_VOOR)/PM)+' m')+'</table><hr><table>'
-  +(berge?rij('Bergepanzer III pulls on firm ground',kom(w.b3.m*w.b3.grip[1])+' t')+rij('With ground anchor and pulley sled','x '+kom(w.b3.katrol)+', a third of the speed')+rij('Cable on board',kabelL+' m')+rij('Cable snaps above',w.breek+' t'):rij('FAMO winch',w.lier+' t')+rij('With pulley: '+kom(w.katrol)+' x force, half speed','2 x cable')+rij('Cable on the drum',kabelL+' m')+rij('Cable snaps above',w.breek+' t')+rij('FAMO holds on firm ground',kom(w.famo*w.grip[1])+' t')+rij('FAMO holds in mud',kom(w.famo*w.grip[2])+' t')+rij('Digging in on firm ground','+ '+w.ingraven+' t'))+'</table>';$('kaart').style.display='block';}
+  +(berge?rij('Bergepanzer '+(vier?'IV':'III')+' pulls on firm ground',kom(WB().m*WB().grip[1])+' t')+rij('With ground anchor and pulley sled','x '+kom(WB().katrol)+', a third of the speed')+rij('Cable on board',kabelL+' m')+rij('Cable snaps above',w.breek+' t'):rij('FAMO winch',w.lier+' t')+rij('With pulley: '+kom(w.katrol)+' x force, half speed','2 x cable')+rij('Cable on the drum',kabelL+' m')+rij('Cable snaps above',w.breek+' t')+rij('FAMO holds on firm ground',kom(w.famo*w.grip[1])+' t')+rij('FAMO holds in mud',kom(w.famo*w.grip[2])+' t')+rij('Digging in on firm ground','+ '+w.ingraven+' t'))+'</table>';$('kaart').style.display='block';}
 function kaartDicht(){laagKaart=false;$('kaart').style.display='none';}
 const modEind=()=>{if(OPDRACHT.greppel)return TOP();let x=OPDRACHT.wrak;while(RUW[x]===MOD)x++;return x;};
 // zit het wrak vaster dan de FAMO met de sleepstang ooit kan trekken?
@@ -476,8 +518,8 @@ function doel(){if(R)return doelR();if(berge){const q=doelT();if(q)return q;}if(
  if(gat()<3)return 'Too close to winch. Drive about 20 m ahead, onto firm ground';
  return gat()>62?'Too far away. Reverse to the wreck':'Get in position and run out the cable. Distance '+Math.round(gat())+' m';}
 // punten voor een berging: afgeleverd, weinig schade, snel klaar, kabel heel
-function loon(){if(R&&R.mun){const m=WAARDE.mun,s=Math.min(100,Math.round(schade));return {af:m.af,schade:Math.max(0,WAARDE.punten.schade-s),tijd:Math.round(m.tijd*cl((OPDRACHT.traag-t)/(OPDRACHT.traag-OPDRACHT.snel),0,1)),kabel:R.K.length*m.per};}const w=WAARDE.punten,s=Math.min(100,Math.round(schade));return {af:w.af,schade:Math.max(0,w.schade-s),tijd:Math.round(w.tijd*cl((OPDRACHT.traag-t)/(OPDRACHT.traag-OPDRACHT.snel),0,1)),kabel:R?(R.stoot?0:w.motor):breuk?0:w.kabel};}
-function klaar(){stand='klaar';const K_=R&&R.kanon,bk=OPDRACHT.mun?'best6':OPDRACHT.breng?'best5':K_?'best3':R?OPDRACHT.bak?'best8':'best2':OPDRACHT.rups?'best7':OPDRACHT.greppel?'best4':'best',s=Math.min(100,Math.round(schade)),rec=!U[bk]||t<U[bk],l=loon(),som=l.af+l.schade+l.tijd+l.kabel;if(!test){if(!K_)U.geborgen=(U.geborgen===undefined?(U.klaar?1:0):U.geborgen)+1;U.klaar=true;U.vuil=+viesF.toFixed(2);U.punten+=som;if(rec)U[bk]=Math.round(t);U.depot++;U.km+=(WP-WS)/PM/1000;if(klus===ORDE[U.stap])U.stap++;U.volg=volgende();bewaar();}for(const [f,q] of [[392,0],[494,.16],[587,.32]])toon(f,.4,'triangle',.3,q);
+function loon(){if(R&&R.mun){const m=WAARDE.mun,s=Math.min(100,Math.round(schade));return {af:m.af,schade:Math.max(0,WAARDE.punten.schade-s),tijd:Math.round(m.tijd*cl((OPDRACHT.traag-t)/(OPDRACHT.traag-OPDRACHT.snel),0,1)),kabel:R.K.length*m.per};}const w=WAARDE.punten,s=Math.min(100,Math.round(schade));return {af:w.af,schade:Math.max(0,w.schade-s),tijd:Math.round(w.tijd*cl((OPDRACHT.traag-t)/(OPDRACHT.traag-OPDRACHT.snel),0,1)),kabel:R?(R.stoot||breuk?0:w.motor):breuk?0:w.kabel};}
+function klaar(){stand='klaar';if(R&&R.sch!==undefined)schade=R.sch;const K_=R&&R.kanon,bk=OPDRACHT.mun?'best6':OPDRACHT.breng?'best5':K_?'best3':R?OPDRACHT.bak?'best8':'best2':OPDRACHT.rups?'best7':OPDRACHT.greppel?'best4':'best',s=Math.min(100,Math.round(schade)),rec=!U[bk]||t<U[bk],l=loon(),som=l.af+l.schade+l.tijd+l.kabel;if(!test){if(!R)U.geborgen=(U.geborgen===undefined?(U.klaar?1:0):U.geborgen)+1;U.klaar=true;U.vuil=+viesF.toFixed(2);U.punten+=som;if(rec)U[bk]=Math.round(t);U.depot++;U.km+=(WP-WS)/PM/1000;if(klus===ORDE[U.stap])U.stap++;U.volg=volgende();bewaar();}for(const [f,q] of [[392,0],[494,.16],[587,.32]])toon(f,.4,'triangle',.3,q);
  eind(OPDRACHT.breng?'DELIVERED':R&&!K_?'REPAIRED':'RECOVERED',[(OPDRACHT.mun?'Ammunition delivered: +':K_?'Gun delivered: +':R?'Tank runs again: +':'Wreck delivered: +')+l.af,'Damage '+s+'%: +'+l.schade,'Time '+tijd(t)+(test?' (test run)':'')+': +'+l.tijd,(R&&R.mun?R.n?'Extra crates '+R.K.length+' of '+R.n:'No extra crates':R?R.stoot?'Load bumped '+R.stoot+(R.stoot>1?' times':' time'):K_?'Gun handled without a bump':(OPDRACHT.bak?'Gearboxes':'Engines')+' handled without a bump':breuk?'Cable snapped '+breuk+(breuk>1?' times':' time'):'Cable intact')+': +'+l.kabel,'TOTAL: '+som+' POINTS']);}
 function mislukt(r){if(stand!=='rij')return;stand='mis';redenMis=r;toon(130,.8,'triangle',.4);eind('FAILED',[r,'Time: '+tijd(t)]);}
 const tijd=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -486,13 +528,13 @@ let test=false; // de testrijder slaat niets op
 let U={klaar:false,best:0,best2:0,best3:0,best4:0,best5:0,kraan:false,wagen:'lier',stap:0,volg:-1,depot:1,km:0,stil:false,punten:0,lak:'yellow'};const reisproef=/[?&]trip/.test(location.search); // ?trip: de hele reis vanaf nul proberen, zonder iets op te slaan
 if(!reisproef)try{U={...U,...JSON.parse(localStorage.getItem('bergepanzer-1')||'{}')};}catch(e){}
 /* De vaste volgorde van bergen. Daarna wisselen de klussen elkaar af. Kun je de kraan nog niet betalen, dan komt er eerst een klus zonder kraan. */
-const ORDE=[4,5,6,0,3,2,1,7],kanKlus=k=>!OPDRACHTEN[k].kraan||U.kraan||U.punten>=WAARDE.punten.kraan||U.b3&&!OPDRACHTEN[k].kanon;
+const ORDE=[4,5,6,0,3,2,1,7],kanKlus=k=>!OPDRACHTEN[k].kraan||OPDRACHTEN[k].kanon||U.kraan||U.punten>=WAARDE.punten.kraan||U.b3||U.b4;
 if(!U.reis){U.reis=2;if(U.stap===1)U.volg=5;else if(U.stap>1)U.stap++;} // de munitieklus is later in de volgorde gezet
 if(U.reis<3){U.reis=3;if(U.stap>2)U.stap++;if(U.stap>1)U.volg=6;} // en daarna de Panzer III: wie al verder is krijgt hem nu
 function volgende(){const kan=kanKlus;if(U.stap<ORDE.length&&kan(ORDE[U.stap]))return ORDE[U.stap];const L=ORDE.filter(k=>kan(k)&&k!==klus);return L[Math.random()*L.length|0];}
 const bewaar=()=>{if(reisproef)return;try{localStorage.setItem('bergepanzer-1',JSON.stringify(U));}catch(e){}};
 function zeg(s){meldT=2.4;$('meld').textContent=s;}
-function tik(dt){ktik++;meldT-=dt;knapT-=dt;if(stand==='start')return;if(stand==='rij'&&!laagKaart&&!(GB&&GB.k&&stil()&&F.x-W.x<430))t+=dt;ploegTik(dt);
+function tik(dt){ktik++;meldT-=dt;knapT-=dt;if(stand==='start')return;if(stand==='rij'&&!laagKaart&&!(GB&&GB.k&&stil()&&F.x-W.x<430)&&!(R&&R.sch!==undefined))t+=dt;ploegTik(dt);
  if(bezig&&stand==='rij'){bezig.T+=dt;if(bezig.per)bezig.per(Math.min(1,bezig.T/bezig.duur));if(bezig.T>=bezig.duur){const b=bezig;bezig=null;b.af();}}
  stap(dt);if(F.x>WS+650)weg_=true;rookTik(dt);vuilTik(dt);if(stand==='rij'){kraaiTik(dt);natTik(F,FC,viesF,dt);natTik(W,WC,W.vies,dt);if(R&&R.weg)natTik(R.B,[-38,41],R.B.vies,dt);}veer(F,dt);veer(W,dt);if(R&&R.B)veer(R.B,dt);for(const p of deel){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;}if(deel.length)deel=deel.filter(p=>p.l>0).slice(-260);}
 // gewicht: remmen drukt de neus omlaag, optrekken de achterkant; veert na als op echte bladveren
@@ -580,12 +622,13 @@ function tekenKraan(cx,cy,voor){const zet=(img,x,y,ax,ay)=>{const [wx,wy]=punt(F
  zet(vies('kraan'+lak+h+'_'+L,'kraan',0,viesF,()=>kraanS(h,L)),KDX,KDY,AX,AY);if(Kr.steun<.1)st();const [tx,ty]=top_(h,L),[px,py]=punt(F,KDX+tx,KDY-ty);
  tekenHaak(px,py,cx,cy);}
 function tekenHaak(px,py,cx,cy){let bx,by,a;if(Kr.vast){if(berge)return;[bx,by]=punt(F,KDX-168*KS,KDY+26*KS);a=-1.12+F.h;}else{bx=px-Math.sin(Kr.zw)*Kr.hl;by=py+Math.cos(Kr.zw)*Kr.hl;a=Kr.zw;}a=Math.round(a*20)/20;
- const l=Math.hypot(bx-px,by-py)||1,qx=(by-py)/l*2.4,qy=-(bx-px)/l*2.4;g.fillStyle=css(STAAL[2]);for(const t of [-1,1])for(let i=0,N=Math.ceil(l);i<=N;i++)g.fillRect(Math.round(px+qx*t+(bx-px)*i/N)-cx,Math.round(py+qy*t+(by-py)*i/N)-cy,1,1);
+ const l=Math.hypot(bx-px,by-py)||1,qx=(by-py)/l*2.4,qy=-(bx-px)/l*2.4;const kt=berge?Math.round((Kr.ph||0)*2):0;g.fillStyle=css(STAAL[2]);for(const t of [-1,1])for(let i=0,N=Math.ceil(l);i<=N;i++){if(berge)g.fillStyle=css(STAAL[(i-kt)&1?6:3]);g.fillRect(Math.round(px+qx*t+(bx-px)*i/N)-cx,Math.round(py+qy*t+(by-py)*i/N)-cy,1,1);}
  g.drawImage(maak('haak'+a,()=>haakS(a)),Math.round(bx)-20-cx,Math.round(by)-20-cy);}
 // hijsbalk met twee kettingen, zoals op de foto met de motor
 function tuigS(){const s=Sprite(26,12);vak(s,{ramps:[STAAL],R:1.5,amb:.45},[[2,3],[24,3],[24,5.5],[2,5.5]]);vak(s,{ramps:[STAAL],R:1.5,amb:.5},[[11,1],[15,1],[15,4],[11,4]]);const g_=s.render();for(const x of [3,22])for(let y=6;y<12;y++)g_.put(x,y,STAAL[y&1?6:3]);return g_;}
 // uitlaat naar de foto: korte zwarte pijp door de achterplaat, vlak boven de trekhaak, schuin afgezaagd met de bovenkant het langst
-const UITX=9,UITY=51,uitP=()=>berge?punt(F,-67,28):punt(F,UITX-FO,FG-UITY);
+const UITX=9,UITY=51,uitP=()=>vier?punt(F,-61,32):berge?punt(F,-67,28):punt(F,UITX-FO,FG-UITY);
+const kapOp=()=>!!SFEER[sfeer].regen&&!kraan;
 function famoS(f,D){const K=LAK[lak],s=delen(Sprite(FW,FH),D),kies=K.vlek?(x,y)=>{const n=vlekN(x,y);return n>.75?1:n<-.85?2:0;}:null,ver={ramps:[K.basis,...(K.vlek||[])],choose:kies},deel_=(o,p)=>vak(s,{...ver,...o},fp(p)),r=36.5*FK;
  // onderstel en binnenkant wielkast: donker
  vak(s,{ramps:[RUPS],R:3,amb:.2},fp([[250,936],[690,936],[690,1006],[270,1006]]));vak(s,{ramps:[RUPS],R:4,amb:.12},fp([[735,945],[765,926],[800,920],[840,936],[862,980],[740,990]]));
@@ -628,6 +671,10 @@ function famoS(f,D){const K=LAK[lak],s=delen(Sprite(FW,FH),D),kies=K.vlek?(x,y)=
  // kleine onderdelen
  const ijz=s.layer({ramps:[RUPS],R:1.5,amb:.6});streep(ijz,fp([[632,879],[660,848]]),1.4);streep(ijz,fp([[646,864],[668,884]]),1.2);streep(ijz,fp([[640,919],[652,888]]),1); // stuur en hendel
  const ruit=s.layer({...ver,choose:null,R:1.5,amb:.6});streep(ruit,fp([[672,862],[664,813]]),1.5);streep(ruit,fp([[656,816],[668,815]]),1.5);
+ if(kapOp()){const BO=[254,330,406,482,556],dak=[[250,878],[250,830],[256,812]],doek=(x,y)=>Math.sin(x*.62+Math.sin(y*.35)*.8)*.09+(h2(x>>1,y)-.5)*.05; // naar de foto en het model van de gebruiker
+  for(let i=0;i<4;i++)dak.push([BO[i]+12,801],[BO[i]+38,798],[BO[i+1]-6,802],[BO[i+1],806]);dak.push([560,878]);
+  vak(s,{ramps:[ZEIL],R:4,amb:.42,sep:1,pat:doek},fp(dak));                                                                                 // achter: dicht tot op de rand van de bak
+  vak(s,{ramps:[ZEIL],R:4,amb:.47,sep:1,pat:doek},fp([[540,880],[542,806],[550,790],[572,785],[640,787],[668,800],[678,812],[676,819],[640,810],[606,810],[592,818],[584,836],[580,880]]));} // boven de bestuurder: iets hoger en open opzij
  const rek=s.layer({...ver,choose:null,R:1.5,amb:.55});if(!kraan)for(const l of [[[195,844],[244,844]],[[199,857],[244,857]],[[195,844],[203,870]],[[244,844],[244,870]]])streep(rek,fp(l),1.1);
  if(!kraan)for(const u of [343,425,508,590])vak(s,{ramps:[LEER],R:1.5,amb:.5},fp([[u-3,862],[u+7,862],[u+9,872],[u-3,872]]));
  const g_=s.render(),gat_=RUPS[0];if(s.is('0'))for(const [i,j] of [[1,0],[2,1]])g_.put(UITX+i,UITY+j,gat_);const ln=(a,b,k=.62)=>{if(!s.is('b'))return;const [p,q]=fp([a,b]),N=Math.max(Math.abs(q[0]-p[0]),Math.abs(q[1]-p[1]));for(let i=0;i<=Math.round(N);i++)darken(g_,Math.round(p[0]+(q[0]-p[0])*i/N),Math.round(p[1]+(q[1]-p[1])*i/N),k);};
@@ -638,6 +685,7 @@ function famoS(f,D){const K=LAK[lak],s=delen(Sprite(FW,FH),D),kies=K.vlek?(x,y)=
  // naden, luiken en luchtsleuven
  for(const l of [...(kraan?[]:[[[243,877],[243,921]],[[293,877],[293,921]],[[347,877],[347,921]],[[243,877],[347,877]],[[243,922],[347,922]]]),[[690,886],[803,886]],[[690,866],[690,944]],[[804,875],[804,922]]])ln(...l,.7);
  ln([262,929],[640,926],.7);ln([640,926],[668,927],.7);if(s.is('b'))for(let i=0;i<8;i++)for(let j=0;j<5;j++)darken(g_,Math.round(fx(708))+i*3,Math.round(fy(899))+j,.42);if(!kraan)for(const u of [286,301])ln([u-3,898],[u+3,898],.4);if(!kraan)for(const u of [449,532,614,418,501,584])ln([u,880],[u,902],.72);
+  if(kapOp()){for(const u of [330,406,482])ln([u,808],[u,874],.74);ln([252,868],[538,868],.8);ln([552,804],[552,872],.82);}
  return g_;}
 function wielS(f){const s=Sprite(32,32),K=LAK[lak];s.layer({ramps:[RUBBER],R:4,amb:.38,pat:(x,y)=>{const d=Math.hypot(x-15.5,y-15.5);return d>10.6&&Math.floor((Math.atan2(y-15.5,x-15.5)+f*Math.PI/64)/(Math.PI/16)+64)%2?-.22:0;}}).ell(16,16,13.1,13.1);s.layer({ramps:[K.basis],R:3,amb:.36,sep:1}).ell(16,16,6.6,6.6);s.layer({ramps:[K.basis],R:2,amb:.5,sep:1}).ell(16,16,2.4,2.4);
  const g_=s.render();for(let i=0;i<6;i++){const a=(i+f/8)*Math.PI/3;g_.put(15.5+Math.cos(a)*4.4,15.5+Math.sin(a)*4.4,RUPS[0]);}return g_;}
@@ -646,8 +694,26 @@ function wielS(f){const s=Sprite(32,32),K=LAK[lak];s.layer({ramps:[RUBBER],R:4,a
 const PK=.1321,PW=170,PH=68,PO=100,PG=63,py=q=>PG-(453-q)*PK,hp=a=>a.map(([u,q])=>[PO+(683-u)*PK,py(q)]),tpA=a=>a.map(([u,q])=>[PO-2.9+(u-705)*PK,py(q)]);
 const PWIEL=[370,456.5,542,633,713,803,883.5,975],PLUS=[[232,262],[300,255],[500,259],[760,263],[940,276],[1060,291],[1120,298],[1155,335],[1158,375],[1120,406],[1050,425],[990,441],[965,445],[380,445],[345,441],[260,398],[212,355],[206,310]];
 const WIT=ramp(['#37352f','#626056','#8b887b','#aeab9d','#cdcabc'],10);
-// kp_ = stand van de koepel: 0 naar achteren (slepen), 1 naar voren (rijden), 2 opzij gedraaid zodat het motorluik vrij is; luik = motorluik open
-function panzerS(f,kp_=0,luik=0,D){const s=delen(Sprite(kp_===1?PW+32:PW,PH),D),r=39*PK,tp=kp_?hp:tpA;
+// kp_ = stand van de koepel: 0 naar achteren (slepen), 1 naar voren (rijden), 5 tot 175 = graden uit de rijrichting, met de loop langs de kant van de kijker; luik = motorluik open
+/* Koepel van boven gezien, in spelpixels vanaf het draaipunt: [naar voren, opzij]. De schaal komt uit de bouwtekening met vier aanzichten.
+   KPZ = de platen rondom, KPD = het dak met de hoogte erbij, KPL = mantel, loop en mondingsrem [van, tot, dikte bij van, dikte bij tot]. */
+const KPZ=[[25.9,16],[9,23.5],[-14,23.5],[-29,17],[-35.4,9],[-35.4,-9],[-29,-17],[-14,-23.5],[9,-23.5],[25.9,-16]],KPD=[[22.9,12,76],[8.6,13,60],[-3.3,14,54],[-33.7,9,58]],KPL=[[23,32.6,3.5,3.5],[32.6,45.3,2.7,2.7],[44.3,82,2,1.7],[82,86.5,2.6,2.6],[86.5,89.9,2,2],[89.9,92.9,2.9,2.9]];
+function koepelS(s,verf,A){const c=Math.cos(A),z=Math.sin(A),X=(a,b)=>PO-2.9+a*c+b*z,diep=(a,b)=>a*z-b*c,plat=(o,q)=>vak(s,{...verf,sep:1,...o},q),licht=(nx)=>.4+nx*.09,naad=[];
+ const dak=[];for(const [a,b,q] of KPD)for(const t of [-1,1])dak.push([X(a,b*t),py(q)]);const bo=dak.slice().sort((p,q)=>p[0]-q[0]),rug=[];for(const q of bo){while(rug.length>1){const [a,b]=rug.slice(-2);if((b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0])<=0)rug.pop();else break;}rug.push(q);} // omtrek van het dak
+ const kx=X(-13.9,0),k=(q)=>q.map(([x,y])=>[kx+x,py(y)]);plat({R:3,amb:.45},k([[-10,62],[-10,47],[-8.5,32],[-8,2],[8.1,2],[8.5,32],[10,47],[10,62]]));                 // commandokoepel is rond: altijd gelijk
+ plat({R:5,amb:.46},[...rug,[bo[bo.length-1][0],py(146)],[bo[0][0],py(146)]]);
+ // voorplaat van de koepel, alleen te zien als hij naar ons toe wijst
+ if(z>.08){plat({R:4,amb:.42},[[X(22.9,-12),py(76)],[X(22.9,12),py(76)],[X(25.4,20),py(149)],[X(25.4,-20),py(149)]]);if(z>.5)for(const b of [-13.5,13.5])naad.push([[X(24,b)-1,py(108)],[X(24,b)+1,py(108)],.4]);}
+ const zij_=KPZ.map((a,i)=>[a,KPZ[(i+1)%KPZ.length],i]).filter(q=>q[2]<9).map(([a,b,i])=>{let nx=a[1]-b[1],ny=b[0]-a[0];const l=Math.hypot(nx,ny);nx/=l;ny/=l;if(nx*(a[0]+b[0])+ny*(a[1]+b[1])<0){nx=-nx;ny=-ny;}return {a,b,i,zicht:diep(nx,ny),n:nx*c+ny*z,d:diep((a[0]+b[0])/2,(a[1]+b[1])/2)};}).filter(q=>q.zicht>.03).sort((p,q)=>p.d-q.d);
+ for(const {a,b,i,n} of zij_){const A_=X(...a),B_=X(...b),t=q=>q[0]>20?80:66,sch=q=>q[0]>20?X(q[0]-2.4,q[1]):X(...q);if(Math.abs(A_-B_)<1)continue;
+  plat({R:4,amb:licht(n),sep:i===4?1:.6},[[sch(a),py(t(a))],[sch(b),py(t(b))],[B_,py(149)],[A_,py(149)]]);
+  if(i===1||i===7)for(const f of [1.6,-8.9]){const x=X(f,a[1]);naad.push([[x,py(66)],[x,py(146)],.66]);}if(Math.abs(A_-B_)>4)naad.push([[A_,py(68)],[A_,py(146)],.7]);}
+ // loop: van achter naar voren, het voorste stuk wijst naar ons toe en komt dus het laatst
+ const L=KPL.map(([a,b,ra,rb],i)=>({a,b,ra,rb,i})),stuk=({a,b,ra,rb,i})=>{const x=X(a,0),y=X(b,0),h=py(110),w=i?1:0;
+  if(!i){const m=[X(a,-8.6),X(a,8.6),X(b,-8.6),X(b,8.6)],l=Math.min(...m),r=Math.max(...m);plat({R:3,amb:.42},[[l,py(84)],[r,py(84)],[r,py(136)],[l,py(136)]]);if(z>.4&&Math.abs(c)>.15){const e=c>0?X(b,-8.6):X(b,8.6);naad.push([[e,py(88)],[e,py(133)],.7]);}return;}
+  if(Math.abs(x-y)>.8)plat({R:2},[[x,h-ra],[y,h-rb],[y,h+rb],[x,h+ra]]);if(z>.3)s.layer({...verf,R:2,amb:.44,sep:1}).ell(y,h,Math.max(.8,rb*z),rb);};
+ for(const q of L)stuk(q);const mx=X(92.9,0);return {naad,mond:z>.3?[mx,py(110),Math.max(.6,1.5*z)]:null,kx};}
+function panzerS(f,kp_=0,luik=0,D){let kst=null;const s=delen(Sprite(kp_?PW+32:PW,PH),D),r=39*PK,tp=kp_?hp:tpA;
  // wit dat eraf slijt, met geel eronder en opgespatte modder onderaan
  const sl=(x,y)=>Math.sin(x*.33+Math.sin(y*.31)*1.4)*.8+Math.sin(x*.12-y*.27+1)*.7+(h2(x,y)-.5)*1.5,verf={ramps:[WIT,GEEL,MODDER],choose:(x,y)=>{const n=sl(x,y);return y>py(300)-3+n*2.4?2:n>.5?1:0;}},P_=VK?null:VP,_=VK?Object.assign(verf,{ramps:[VK,VK,MODDER]}):P_&&Object.assign(verf,{ramps:[...P_.ramps,MODDER],choose:(x,y)=>y>py(300)-3+sl(x,y)*2.4?P_.ramps.length:P_.choose(x,y)}),romp=(o,p)=>vak(s,{...verf,...o},hp(p)),toren=(o,p)=>vak(s,{...verf,...o},tp(p));
  // onderbak
@@ -676,15 +742,13 @@ function panzerS(f,kp_=0,luik=0,D){const s=delen(Sprite(kp_===1?PW+32:PW,PH),D),
  const sb=s.layer({...verf,choose:P_?P_.choose:(x,y)=>sl(x,y)>.45?1:0,R:1.5,amb:.6,sep:1});streep(sb,hp([[187,300],[226,243],[1086,241],[1179,290]]),1.7);           // spatbord
  // toren, naar achteren gedraaid
  vak(s,{ramps:[RUPS],R:2,amb:.35},tp([[538,146],[872,146],[876,160],[536,160]]));
- if(kp_===2){const b=(o,p)=>vak(s,{...verf,sep:1,...o},p.map(([x,q])=>[PO-3+x,py(q)]));                                  // koepel van achteren gezien, met opbergkist
-  b({R:3,amb:.45},[[-5,62],[-5,47],[-3.6,32],[-3,2],[11,2],[11.6,32],[13,47],[13,62]]);b({R:5,amb:.42},[[-18.5,149],[-15,62],[15,62],[18.5,149]]);b({R:3,amb:.46},[[-12,74],[12,74],[12,128],[-12,128]]);
- }else{
+ if(kp_>4)kst=koepelS(s,verf,kp_*Math.PI/180);else{
  toren({R:2,sep:1},[[80,97],[370,95],[370,124],[80,122]]);toren({R:2,sep:1},[[2,90],[24,90],[24,133],[2,133]]);toren({R:2,sep:1},[[24,96],[50,96],[50,127],[24,127]]);toren({R:2,sep:1},[[50,90],[84,92],[84,130],[50,133]]); // loop met mondingsrem
  toren({R:3,sep:1},[[366,89],[462,89],[462,130],[366,130]]);toren({R:3,sep:1},[[458,84],[530,84],[530,136],[458,136]]);
  toren({R:3,amb:.45,sep:1},[[735,62],[735,47],[746,32],[750,2],[872,2],[875,32],[886,47],[886,62]]);
  toren({R:5,amb:.42,sep:1},[[509,149],[532,76],[640,60],[730,54],[960,58],[973,66],[973,149]]);}
  const g_=s.render(),D_=(p,q,k)=>{if(!s.is('b'))return;const N_=Math.max(1,Math.round(Math.max(Math.abs(q[0]-p[0]),Math.abs(q[1]-p[1]))));for(let i=0;i<=N_;i++)darken(g_,Math.round(p[0]+(q[0]-p[0])*i/N_),Math.round(p[1]+(q[1]-p[1])*i/N_),k);},tn=(a,b,k=.66)=>D_(...tp([a,b]),k),hn=(a,b,k=.66)=>D_(...hp([a,b]),k);
- if(kp_===2){D_([PO-15,py(88)],[PO+9,py(88)],.6);D_([PO+1,py(32)],[PO+9,py(32)],.6);}else{for(const u of [693,772,855])tn([u,66],[u,146]);tn([750,32],[874,32],.7);tn([770,18],[790,18],.4);tn([826,18],[846,18],.4);}           // naden van de torenplaten, koepel
+ if(kst){for(const [a,b,k] of kst.naad)D_(a,b,k);D_([kst.kx-8,py(32)],[kst.kx+8,py(32)],.7);if(kst.mond&&s.is('b')){const [x,y,r]=kst.mond;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(Math.abs(i)<=r&&(i&&j?r>1.4:1))g_.put(Math.floor(x)+i,Math.floor(y)+j,RUPS[0]);}}else{for(const u of [693,772,855])tn([u,66],[u,146]);tn([750,32],[874,32],.7);tn([770,18],[790,18],.4);tn([826,18],[846,18],.4);}           // naden van de torenplaten, koepel
  for(const u of [493,900,960,1020])hn([u,u<600?170:201],[u,u<600?222:232],.6);hn([404,206],[444,206],.4);hn([842,166],[842,236],.7);hn([530,166],[530,236],.75);
  const stip=(x,y,A,R_,k)=>g_.put(x-.5+Math.cos(A)*R_,y-.5+Math.sin(A)*R_,k);
  for(const [i,u] of PWIEL.entries()){if(!s.is(i&1?'v':'a'))continue;const [x,y]=vast(u,404.5);for(let k=0;k<4;k++)stip(x,y,(k+(f%8)/8)*Math.PI/2,2.3,MODDER[1]);stip(x,y,0,0,GEEL[7]);}
@@ -772,7 +836,7 @@ function mensS({ben=[[.06,0],[-.06,0]],arm=[[.1,.15],[-.1,.1]],buig=0,zak=0,pak=
 const HOUDING={schep:[6,f=>({ben:[[.42,.6],[-.34,.2]],zak:2.4,buig:[.62,.78,.6,.24,.1,.36][f],schop:[.62,.42,.85,1.5,2,1.2][f],arm:[[[.5,.4,.7,1,1.2,.8][f],.5],[[.35,.2,.5,1.05,1.45,.8][f],.3]]})],vast:[4,f=>({ben:[[1.45,1.5],[1.3,1.3]],zak:8+[0,.4,0,-.3][f],buig:[.1,.02,.12,.2][f],arm:[[.6,.55],[[-.5,-.35,-.55,-.65][f],.35]]})],
  oren:[2,f=>({ben:[[.22,.15],[-.2,.1]],buig:.2,zak:1+f*.4,arm:[[1.75,1.75],[1.55,1.85]]})],
  trekk:[4,f=>({ben:[[.42,.1],[-.38,.2]],zak:1.5,buig:[.05,-.12,-.3,-.2][f],arm:[[[1.2,.8,.2,.3][f],[.3,.7,1.4,1.2][f]],[[1.3,.7,.05,.15][f],[.2,.8,1.5,1.3][f]]]})],
- klim:[4,f=>({ben:[[[1.3,.9,.2,.7][f],[1.3,.8,.1,.7][f]],[[.1,.5,1.2,.6][f],[.1,.6,1.2,.7][f]]],buig:.22,arm:[[[2.3,1.9,1.5,1.9][f],.3],[[1.5,1.9,2.3,1.9][f],.3]]})],trek:[6,f=>{const q=[0,.4,.75,1,.65,.25][f];return {ben:[[.5,.12],[-.32,.3]],buig:.14-q*.42,zak:1.5+q,arm:[[1.4-q*.95,.15+q*1.05],[1.3-q*.95,.2+q*1.05]]};}],
+ klim:[4,f=>({ben:[[[1.3,.9,.2,.7][f],[1.3,.8,.1,.7][f]],[[.1,.5,1.2,.6][f],[.1,.6,1.2,.7][f]]],buig:.22,arm:[[[2.3,1.9,1.5,1.9][f],.3],[[1.5,1.9,2.3,1.9][f],.3]]})],takel:[6,f=>{const a=Math.sin(f/6*Math.PI*2);return {arm:[[1.95+a*.6,.35-a*.15],[1.95-a*.6,.35+a*.15]],buig:.04+Math.abs(a)*.08,zak:Math.abs(a)*.9};}],trek:[6,f=>{const q=[0,.4,.75,1,.65,.25][f];return {ben:[[.5,.12],[-.32,.3]],buig:.14-q*.42,zak:1.5+q,arm:[[1.4-q*.95,.15+q*1.05],[1.3-q*.95,.2+q*1.05]]};}],
  draag:[8,f=>({...HOUDING.loop[1](f),buig:.16,arm:[[.8,.7],[.95,.55]]})],hamer:[4,f=>({ben:[[1.5,1.5],[-.05,1.5]],zak:9,buig:.42,ham:1,arm:[[.5,.6],[[1.75,1.5],[1.2,1],[.62,-.2],[.9,.4]][f]]})],
  ren:[8,f=>{const w=f/8*Math.PI*2,a=Math.sin(w),k=q=>Math.max(0,Math.cos(q))*1.35+.15;return {ben:[[a*.78+.1,k(w)],[-a*.78+.1,k(w+Math.PI)]],arm:[[-a*.8,1.2],[a*.8,1.2]],zak:Math.abs(Math.cos(w))*-1.6+1,buig:.24};}],renk:[8,f=>({...HOUDING.ren[1](f),buig:.16,arm:[[.8,.75],[.95,.6]]})],
  loop:[8,f=>{const w=f/8*Math.PI*2,a=Math.sin(w),k=q=>Math.max(0,Math.cos(q))*.9+.08;return {ben:[[a*.48,k(w)],[-a*.48,k(w+Math.PI)]],arm:[[-a*.45,.35],[a*.45,.35]],zak:Math.abs(Math.cos(w))*-.6+.4,buig:.05};}],
@@ -795,10 +859,10 @@ let ploegWeg=false;
    en brengen het na het afleveren in stelling en vuren. Alles is alleen beeld en geluid: aan het rijden verandert niets.
    st: wacht, op (opstappen), rit, af (afstappen), stel (in stelling brengen), vuur. k = de stand van het kanon zelf. */
 let GB=null;
-const BVRIJ=250,ZITF=[[-33,23],[-11,23],[12,23],[37,24]],ZITB=[[-49,31],[-38,31],[-27,31],[-9,30]],ZITK=[[42,17],[63,15]]; // plekken op de trekker, de Bergepanzer III en het kanon: [langs, hoog]
+const ZIT4=[[-38,42],[-26,42],[-14,42],[-1,39]],BVRIJ=250,ZITF=[[-33,23],[-11,23],[12,23],[37,24]],ZITB=[[-49,31],[-38,31],[-27,31],[-9,30]],ZITK=[[42,17],[63,15]]; // plekken op de trekker, de Bergepanzer III en het kanon: [langs, hoog]
 function ploegNieuw(){GB=null;if(!R||!R.kanon||R.mun)return;const b=R.breng,m=(x,pak,zit)=>({x,hg:0,k:1,h:'rust',f:Math.random()*4,zit,op:false,z:0,vz:0,vb:0,yb:null,pak,yo:b?-4:5}),F_=i=>['F',i],K_=i=>['W',i];
  GB={st:'wacht',T:0,n:0,k:null,net:false,M:b?[m(W.x-52,'veld',K_(0)),m(W.x-28,'veld',K_(1)),m(W.x+4,'veld',F_(0)),m(W.x+30,'veld',F_(1)),m(W.x+54,'veld',F_(2)),m(W.x+86,'veld',F_(3))]:[m(OPDRACHT.wrak-156,'tank',K_(0)),m(OPDRACHT.wrak-116,'veld',F_(3))]};}
-const zitP=q=>{const [o,i]=q.zit,w=o==='F',[a,b]=w?(berge?ZITB:ZITF)[i]:ZITK[i],P=punt(tril(w?F:W),a,b);return [P[0],P[1]+(w?0:R.baan*KBAAN)];},
+const zitP=q=>{const [o,i]=q.zit,w=o==='F',[a,b]=w?(vier?ZIT4:berge?ZITB:ZITF)[i]:ZITK[i],P=punt(tril(w?F:W),a,b);return [P[0],P[1]+(w?0:R.baan*KBAAN)];},
  zitH=q=>q.zit[0]==='F'&&berge&&q.zit[1]===3?'rust':'vast';
 function loopNaar(q,x,v_,dt){const d=x-q.x;if(Math.abs(d)<1){q.x=x;return true;}const l=Math.min(Math.abs(d),v_*dt);q.x+=Math.sign(d)*l;q.k=d>0?1:-1;q.h='loop';q.f+=l/5.2;return false;}
 function ploegOp(){if(!GB)return;for(const q of GB.M)q.aan=false;GB.st='op';GB.T=0;for(const q of GB.M)q.v=Math.max(48,Math.abs(zitP(q)[0]-q.x)/4.4);}
@@ -868,9 +932,9 @@ function tekenStel(cx,cy){const k=GB.k,e=Math.round(k.e),dr=Math.round(k.dr),h=K
  if(k.vuur>0){const m_=mondK(),mx=m_[0]+terug*Math.cos(h),my=m_[1]+terug*Math.sin(h);g.globalCompositeOperation='lighter';g.drawImage(maak('vuurgloed2',()=>({canvas:()=>gloedS(58,LAMP)})),Math.round(mx)-78-cx,Math.round(my)-72-cy);g.globalCompositeOperation='source-over';g.drawImage(maak('vlamk'+k.v,()=>vlamK(k.v)),Math.round(mx)-56-cx,Math.round(my)-50-cy);}}
 function ploegWerk(){if(OPDRACHT.mun)return;const L=OPDRACHT.breng?['schep','kniel','vast','klim','loop','rust','rook','zij','eet','oren','trekk','draag','werk','steun','op','neer','hamer','heen','trek']:['vast','klim','loop'];for(const h of L)for(let i=0;i<HOUDING[h][0];i++)werk.push(()=>{for(const [pak,pet] of OPDRACHT.breng?[['veld',2]]:[['veld',2],['tank',1]])maak('m'+h+i+pak+pet,()=>mensS({...HOUDING[h][1](i),pak,pet}));});
  if(OPDRACHT.breng){for(let e=0;e<=8;e++)for(const D of ['c','l','r'])werk.push(()=>kanD(D,e));for(let d=0;d<=4;d++)werk.push(()=>kanD('p',0,d));werk.push(()=>kanD('o'));werk.push(()=>maak('stelling1',()=>stellingS(1)));for(let i=0;i<3;i++)werk.push(()=>maak('vlamk'+i,()=>vlamK(i)));werk.push(()=>{maak('vuurgloed2',()=>({canvas:()=>gloedS(58,LAMP)}));maak('granaat0',()=>granaatS(false));maak('granaat1',()=>granaatS(true));});}}
-function tekenPloeg(cx,cy,voor){if(OPDRACHT.mun||OPDRACHT.rups||GB&&(R.breng||GB.st!=='wacht'))return;const x0=OPDRACHT.wrak-(R?R.kanon?116:96:236);if(!voor&&(sleep||R&&R.loopt)&&(x0<cx-60||x0>cx+VW+60))ploegWeg=true;if(ploegWeg)return;const k=x=>F.x>x?1:-1,T=ktik/120,y=x=>rand(x)-(voor?-5:4);
- if(R){if(voor){const st=staat()===1,l=st&&(Kr.lv<-3?'op':Kr.lv>3?'neer':Kr.hv>1.2?'heen':Kr.hv<-1.2?'weg':0),h=l||(st?'rust':'zij');toonMens(h,l?T*(l==='op'?7:5):T*.7,'veld',x0,y(x0),1,cx,cy,R.kanon?2:1);
-   g.drawImage(maak('kist',kistS),Math.round(x0-52)-cx,Math.round(y(x0-40))-13-cy);toonMens('zit',T*.35,'tank',x0-40,y(x0-40),1,cx,cy);}return;}
+function tekenPloeg(cx,cy,voor){if(OPDRACHT.mun||OPDRACHT.rups||GB&&(R.breng||GB.st!=='wacht'))return;const kp_=R&&!R.kanon?KANTR():1,x0=OPDRACHT.wrak-kp_*(R?R.kanon?116:96:236);if(!voor&&(sleep||R&&R.loopt)&&(x0<cx-60||x0>cx+VW+60))ploegWeg=true;if(ploegWeg)return;const k=x=>F.x>x?1:-1,T=ktik/120,y=x=>rand(x)-(voor?-5:4);
+ if(R){if(voor){const st=staat()===1,l=st&&(Kr.lv<-3?'op':Kr.lv>3?'neer':Kr.hv>1.2?'heen':Kr.hv<-1.2?'weg':0),h=l||(st?'rust':'zij');toonMens(h,l?T*(l==='op'?7:5):T*.7,'veld',x0,y(x0),kp_,cx,cy,R.kanon?2:1);
+   g.drawImage(maak('kist',kistS),Math.round(kp_>0?x0-52:x0+28)-cx,Math.round(y(x0-40*kp_))-13-cy);toonMens('zit',T*.35,'tank',x0-40*kp_,y(x0-40*kp_),kp_,cx,cy);}return;}
  if(!voor){toonMens(T%14<4?'rook':'zij',T*.5,'tank',x0,y(x0),k(x0),cx,cy);toonMens('rust',T*.6+1,'tank',x0+27,y(x0+27),k(x0),cx,cy,0);}}
 // gereedschap uitgespreid op een kleed
 const kleedS=()=>{const s=Sprite(36,8);vak(s,{ramps:[ZEIL],R:1.5,amb:.5},[[3,3],[33,3],[35,7],[1,7]]);const g_=s.render();for(let i=0;i<10;i++){const x=5+i*2.8|0,l=1+(h2(i,61)*2|0);for(let j=0;j<=l;j++)g_.put(x+(i%3===0?j:0),3+j,STAAL[4+(h2(i,62)*4|0)]);}for(const x of [27,28,29,30])g_.put(x,2,STAAL[x===30?7:4]);return g_;};
@@ -1010,10 +1074,10 @@ function uitlaat(o,x,y,vx,last,dt){o.start=Math.max(0,(o.start||0)-dt);o.pt=(o.p
  if(o===F&&!berge){const q=rook[rook.length-1],kr=.7+last*.5;q.neer=1;q.vx=vx*.5-(26+Math.random()*16)*kr;q.vy=(58+Math.random()*26)*kr;}}} // de pijp van de FAMO is schuin afgezaagd, bovenkant het langst: hij blaast naar achteren en omlaag
 function rookTik(dt){for(const q of rook){q.l+=dt;q.x+=(q.vx+7)*dt;q.y+=q.vy*dt;if(q.neer){q.vx*=1-1.5*dt;q.vy+=(-19*q.g-q.vy)*2.6*dt;const gr=hoog(q.x)-2;if(q.y>gr){q.y=gr;if(q.vy>0){q.vx+=(Math.random()-.62)*q.vy*.9;q.vy=0;}}}else{q.vx*=1-1.1*dt;q.vy*=1-.5*dt;}} // rook die de grond raakt waaiert uit en stijgt dan pas op
  if(rook.length)rook=rook.filter(q=>q.l<q.d).slice(-150);
- if(stand!=='rij')return;const trekt=in_.gas||in_.rem,zwaar=bezig?0:trekt&&!F.graaf&&!staat()?cl(.95-Math.abs(F.v)/6+Math.abs(F.T)/25+helF()*-3,0,1):K&&in_.lier?cl(.3+K.T/14,0,1):R&&!berge&&staat()===1&&(Math.abs(Kr.hv)>1||Kr.lv<-4)?(R.last?.62:.4):0;
+ if(stand!=='rij')return;const trekt=in_.gas||in_.rem,zwaar=bezig?0:trekt&&!F.graaf&&(!staat()||rijK())?cl(rijK()?.2:.95-Math.abs(F.v)/6+Math.abs(F.T)/25+helF()*-3,0,1):K&&in_.lier?cl(.3+K.T/14,0,1):R&&!berge&&staat()===1&&(Math.abs(Kr.hv)>1||Kr.lv<-4)?(R.last?.62:.4):0;
  if(zwaar>.6&&!F.brul){F.brul=true;gasgeluid();}else if(zwaar<.35)F.brul=false;
  uitlaat(F,...uitP(),F.v*PM,zwaar,dt);
- if(R&&R.B){const B=R.B;uitlaat(B,...punt(B,-57,12+bn()),B.v*PM,R.weg&&R.warm>2.5&&B.v<4&&WP-165-B.x>400?.75:0,dt);uitlaat(W,...punt(W,-59*W.kant,21),W.v*PM,W.v>.1&&W.v<3?.8:0,dt);if(R.loopt&&!W.start&&W.v===0&&Math.random()<dt*2)puf(...punt(W,-59*W.kant,21),'blauw',-10,.5,1);}}
+ if(R&&R.B){const B=R.B;uitlaat(B,...punt(B,-57*KANTR(),12+bn()),B.v*PM,R.weg&&R.warm>2.5&&Math.abs(B.v)<4&&(KANTR()>0?WP-165-B.x:B.x-WS-165)>400?.75:0,dt);uitlaat(W,...punt(W,-59*W.kant,21),W.v*PM,Math.abs(W.v)>.1&&Math.abs(W.v)<3?.8:0,dt);if(R.loopt&&!R.uit&&!W.start&&W.v===0&&Math.random()<dt*2)puf(...punt(W,-59*W.kant,21),'blauw',-10,.5,1);}}
 function tekenRook(cx,cy,z){for(const q of rook){if(q.z!==z)continue;const u=q.l/q.d,m=cl(Math.round((.3+4.6*Math.sqrt(u))*q.g),0,6),d=Math.max(1,Math.round(u<.12?5:u<.4?4.4:4.4*(1-(u-.4)/.66))),c=rookC(q.k,m,q.v,d);g.drawImage(c,Math.round(q.x-c.width/2)-cx,Math.round(q.y-c.height*.62)-cy);}}
 
 /* ---------- decor ---------- */
@@ -1350,7 +1414,7 @@ function natTik(o,C,vs,dt){const v_=Math.abs(o.v);if(v_>.8)for(const k of C)if(M
 /* ---------- tekenen ---------- */
 const cam={x:0,y:0,d:0,z:null};
 function camera(dt){let x=F.x-VW*.4;if(!sleep&&(K||bezig&&bezig.loop)&&voorbij)x=K&&(in_.lier||berge&&in_.gas||Math.abs(W.v)>.02||inSloot())?W.x-(inSloot()?150:120):(F.x+W.x)/2-VW/2; // tijdens het lieren kijk je naar het wrak
- if(bezig&&bezig.rups)x=W.x-178;if(sleep||R&&R.loopt&&W.kant>0)x=F.x-VW*.7;if(R&&staat()>.3)x=(R.kanon?OPDRACHT.wrak+50:motX()+34)-VW/2;if(OPDRACHT.mun&&F.x-flakX()>120&&F.x-flakX()<620)x=F.x-VW*mix(.4,.84,cl((F.x-flakX()-120)/110,0,1)*cl((620-F.x+flakX())/200,0,1));if(GB&&GB.k&&F.x-W.x<560)x=mix(x,W.x-112,cl((560-F.x+W.x)/170,0,1));if(in_.gas||in_.rem)cam.d*=1-Math.min(1,dt*3);cam.d+=(kijk*420)*dt;x=cl(x+cam.d,0,LEN-VW);if(stand==='werk'||stand==='start')x=F.x-90-VW/2;
+ if(bezig&&bezig.rups)x=W.x-178;if(sleep)x=F.x-VW*.7;if(R&&R.loopt&&!R.uit&&stil()&&Math.abs(F.x-OPDRACHT.wrak)<300)x=OPDRACHT.wrak-10-VW/2;if(R&&staat()>.3)x=(R.kanon?OPDRACHT.wrak+50:motX()+34*KANTR())-VW/2;if(OPDRACHT.mun&&F.x-flakX()>120&&F.x-flakX()<620)x=F.x-VW*mix(.4,.84,cl((F.x-flakX()-120)/110,0,1)*cl((620-F.x+flakX())/200,0,1));if(GB&&GB.k&&F.x-W.x<560)x=mix(x,W.x-112,cl((560-F.x+W.x)/170,0,1));if(in_.gas||in_.rem)cam.d*=1-Math.min(1,dt*3);cam.d+=(kijk*420)*dt;x=cl(x+cam.d,0,LEN-VW);if(stand==='werk'||stand==='start')x=F.x-90-VW/2;
  cam.d=cl(cam.d,-1200,1200);const y=hoog(x+VW/2)-(stand==='werk'?150:stand==='start'?170:196),f=Math.min(1,dt*4);cam.x+=(x-cam.x)*f;cam.y+=(y-cam.y)*f;}
 let kijk=0;
 const punt=(o,dx,dy)=>{const c=Math.cos(o.h),s=Math.sin(o.h);return [o.x+dx*c+dy*s,o.y+dx*s-dy*c];}; // dy = boven de grond
@@ -1442,7 +1506,7 @@ function geveerd(n,beeld,grond_,fase,v_,vuil_,om){const S=stelsel(n),q=S.q,dy=S.
  for(const l of ['a','v']){const c=beeld(l),R_=Math.ceil(S.r)+2;S.wiel.forEach((w,i)=>{if(w[2]!==l)return;const x=Math.floor(w[0])-R_,y=Math.floor(w[1])-R_,b=R_*2+1;q.drawImage(c,x,y,b,b,x,y+dy[i],b,b);});}
  q.drawImage(beeld('t'),0,0);q.drawImage(beeld('b'),0,0);return S.c;}
 const onder_=(o,H_)=>c=>H_(o.x+c*Math.cos(o.h))+(o.zk||0)-(o.y+c*Math.sin(o.h));
-const famoN=(d,f)=>{const n=d==='a'||d==='v'?f%8:d==='t'?f%6:0,b='famo'+d+lak+(d==='b'&&kraan?'K':'')+n;return vies(b,'famo',n,viesF,()=>famoS(n,d));},famoB=f=>geveerd('famo',d=>famoN(d,f),onder_(F,hoog),F.fase,F.band,viesF);
+const famoN=(d,f)=>{const n=d==='a'||d==='v'?f%8:d==='t'?f%6:0,b='famo'+d+lak+(d==='b'?kraan?'K':kapOp()?'R':'':'')+n;return vies(b,'famo',n,viesF,()=>famoS(n,d));},famoB=f=>geveerd('famo',d=>famoN(d,f),onder_(F,hoog),F.fase,F.band,viesF);
 const tankN=(d,f,kp_,w)=>{const n=d==='a'||d==='v'?f%8:d==='t'?f%24:0;return vies('tk'+d+kp_+n+(w===W.vies?'':'t'),'tank',n,w,()=>panzerS(n,kp_,0,d));},pz3N=(d,f)=>{const n=d==='a'||d==='v'?f%8:d==='t'?f>=24?f:f%24:0;return vies('p3'+d+n,'pz3',n,W.vies,()=>pz3S(n,d));},pz3B=f=>{const g_=onder_(W,hoogW),k=W.ketting<1,rp=k?rupsP():null;return geveerd('pz3',d=>pz3N(d,d==='t'&&k?rp.beeld:f),k?c=>g_(c)+(opRups(W.x+c)?0:1.6):g_,W.fase,W.v,W.vies,k?rp:undefined);},tankB=(o,f,kp_,w,gr,vv)=>geveerd('tank',d=>tankN(d,f,kp_,w),gr||onder_(o,hoogW),o.fase,vv===undefined?o.v:vv,w);
 /* Bergepanzer III: de romp van de Panzer III zonder toren, naar het zijaanzicht en de foto's van de gebruiker. b5 zet punten van dat zijaanzicht om naar de plaat van de Panzer III.
    CAMZ: zachte, brede banen, gespoten over staal en planken. */
@@ -1481,16 +1545,61 @@ const B3KG=104,k5=a=>h3(b5(a)).map(([x,y])=>[x,y-P3G+B3KG]);
 function b3kraanS(){const s=Sprite(P3B,108),o={ramps:[LAK[lak].basis],R:1.6,amb:.46};streep(s.layer({...o,amb:.36}),k5([[325,72],[366,200]]),1.7);streep(s.layer({...o,sep:1}),k5([[325,72],[440,196]]),1.8);streep(s.layer({...o,sep:1}),k5([[322,208],[322,50]]),2.3);streep(s.layer({...o,sep:1}),k5([[320,186],[166,52]]),2);
  vak(s,{ramps:[STAAL],R:1.4,amb:.5,sep:1},k5([[316,46],[330,46],[330,58],[316,58]]));vak(s,{ramps:[STAAL],R:1.4,amb:.5,sep:1},k5([[158,84],[176,84],[176,104],[158,104]]));vak(s,{...o,sep:1},k5([[312,196],[334,196],[336,210],[310,210]]));
  const g_=s.render(),ket=(a,b,z)=>{const [p,q]=k5([a,b]),n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1]));for(let i=0;i<=n;i++){const u=i/n;g_.put(Math.round(p[0]+(q[0]-p[0])*u),Math.round(p[1]+(q[1]-p[1])*u+Math.sin(u*Math.PI)*z),STAAL[i&1?6:3]);}};ket([318,52],[168,52],2.4);ket([164,54],[166,84],0);ket([161,104],[162,120],0);ket([173,104],[171,114],0);return g_;}
-const b3N=(d,f)=>{const n=d==='a'||d==='v'?f%8:d==='t'?f%24:0;return vies('b3'+d+lak+n,'pz3',n,viesF,()=>b3S(n,d));},b3B=f=>geveerd('pz3',d=>b3N(d,f),onder_(F,hoog),F.fase,F.band,viesF);
-/* De kraan opgezet: de mast staat hoger, de arm steekt omhoog en draait om de mast. Je ziet hem van opzij, dus wordt hij korter als hij naar je toe wijst.
-   dx = punt van de arm naast de mast, u = hoe ver hij is opgezet (0 tot 12). */
-const B3AW=150,B3AH=134;function b3armS(dx,u){const s=Sprite(B3AW,B3AH),o={ramps:[LAK[lak].basis],R:1.6,amb:.46},X=75,q=u/12,G_=B3AH-6,mh=mix(70,98,q),th=mix(70,kw().hoog,q),P=(x,h)=>[X+x,G_-h];
- streep(s.layer({...o,amb:.36}),[P(0,mh-6),P(-11,32)],1.7);streep(s.layer({...o,sep:1}),[P(0,mh-6),P(-30,32)],1.8);streep(s.layer({...o,sep:1}),[P(0,30),P(0,mh)],2.3);streep(s.layer({...o,sep:1}),[P(0,36),P(dx,th)],2);
- vak(s,{ramps:[STAAL],R:1.4,amb:.5,sep:1},[P(-2.5,mh+1),P(2.5,mh+1),P(2.5,mh-3),P(-2.5,mh-3)]);vak(s,{ramps:[STAAL],R:1.4,amb:.5,sep:1},[P(dx-2.5,th+2),P(dx+2.5,th+2),P(dx+2.5,th-3),P(dx-2.5,th-3)]);vak(s,{...o,sep:1},[P(-4,34),P(4,34),P(4.5,29),P(-4.5,29)]);
- const g_=s.render(),ket=(a,b,z)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]));for(let i=0;i<=n;i++){const w=i/n;g_.put(Math.round(a[0]+(b[0]-a[0])*w),Math.round(a[1]+(b[1]-a[1])*w+Math.sin(w*Math.PI)*z),STAAL[i&1?6:3]);}};ket(P(0,mh),P(dx,th),1);ket(P(0,mh-2),P(dx*.55,mix(36,th,.55)),1);
- const [lx,ly]=P(3,46);for(let i=0;i<12;i++){const A=i*Math.PI/6;g_.put(lx+Math.cos(A)*3,ly+Math.sin(A)*3,STAAL[i&1?6:4]);}return g_;} // handwiel van de lier
-const b3arm=()=>{const u=Math.round(Kr.steun*12),dx=Math.round(-Math.cos(Kr.hoek*Math.PI/180)*mix(39,kw().lengte,u/12));return maak('b3arm'+lak+u+'_'+dx,()=>b3armS(dx,u));};
-function tekenB3(f,cx,cy){const o=tril(F),op=Kr.stempel>0,[mx,my]=punt(o,6,33);if(op)plaat(b3arm(),o,75-B3A,B3AH-6,cx,cy);else plaat(maak('b3kraan'+lak,b3kraanS),o,P3O,B3KG,cx,cy);if(op){const w_=bezig&&bezig.per||Math.abs(Kr.lv)>2||Math.abs(Kr.hv)>1;toonMens(w_?'werk':'steun',w_?ktik/12:ktik/170,'monteur',mx-14,my,-1,cx,cy);}else toonMens(Math.abs(F.v)>.4||K?'zij':'rust',ktik/170,'monteur',mx,my,1,cx,cy);plaat(b3B(f),o,P3O,P3G,cx,cy);}
+/* Bergepanzer IV, naar de vier aanzichten van de gebruiker. b8 zet punten van dat zijaanzicht (1350 px breed) om naar de plaat van de Panzer IV, waarvan hij de romp en het onderstel heeft. */
+const b8=a=>hp(a.map(([x,y])=>[274+(x-125)*.7583,326+(y-688)*.7567]));
+function b4S(f,D){const KB=LAK[lak].basis,KV=LAK[lak].vlek,s=delen(Sprite(PW+32,PH),D),r=39*PK,ver={ramps:[KB,...(KV||[])],choose:KV?CAMZ:null},rp=(o,q)=>vak(s,{...ver,...o},hp(q)),b=(o,q)=>vak(s,o,b8(q)),vast=(u,q)=>hp([[u,q]])[0].map(c=>Math.floor(c)+.5),rond=(o,u,q,R_)=>{const [x,y]=vast(u,q);s.layer({R:3,amb:.4,sep:1,...o}).ell(x,y,R_,R_);return [x,y];},nerf=(x,y)=>(h2(x>>2,y*3)-.5)*.16+(h2(x,y)>.9?-.12:0);
+ vak(s,{ramps:[MODDER],R:4,amb:.2},hp([[225,240],[1090,240],[1130,290],[1030,383],[300,383],[215,320]]));              // onderbak
+ vak(s,{ramps:[STAAL],R:2,sep:1},hp([[186,332],[204,332],[204,352],[186,352]]));                                      // sleepoog
+ s.nu('m');for(const [u,q] of [[436,288],[599,288],[770,288],[941,296]]){rond({ramps:[RUBBER],amb:.6},u,q,2.6);rond({ramps:[KB],R:1.5},u,q,1.2);}
+ s.nu('0');for(const u of [413,588,758,929])vak(s,{ramps:[MODDER],R:2,amb:.45,sep:1},hp([[u-42,338],[u+34,338],[u+50,400],[u-50,400]]));
+ for(const [i,u] of PWIEL.entries()){s.nu(i&1?'v':'a');rond({ramps:[RUBBER],amb:.4},u,404.5,r);rond({ramps:[KB],amb:.3},u,404.5,r-1.65);}
+ s.nu('t');const T_=rond({ramps:[KB],R:2,amb:.3},274,326,7.8);rond({ramps:[RUPS],R:4,amb:.2,sep:0},274,326,5.7);const L_=rond({ramps:[KB],R:2,amb:.34},1093,354,7.4);rond({ramps:[RUPS],R:4,amb:.2,sep:0},1093,354,5.9);
+ // bovenbouw
+ s.nu('b');rond({ramps:[RUBBER],amb:.42},1061,147,5.6);rond({ramps:[KB],amb:.34},1061,147,3.7);                       // reservewiel achterop
+ b({ramps:[PLANK],R:2,amb:.5},[[466,451],[850,451],[850,466],[466,466]]);                                             // houten deksel op het gat van de koepel
+ rp({R:4,amb:.42},[[362,238],[352,210],[368,184],[398,172],[486,160],[560,158],[1064,164],[1078,170],[1092,238]]);
+ vak(s,{ramps:[RUPS],R:1.5,amb:.5},hp([[842,201],[1076,201],[1084,234],[842,234]]));                                  // luchtrooster
+ b({ramps:[PLANK],R:2,amb:.5,sep:1,pat:nerf},[[363,481],[437,481],[437,541],[363,541]]);b({...ver,R:2,amb:.5,sep:1},[[447,470],[495,470],[495,520],[447,520]]); // houten kist en stalen kist
+ for(const u of [648,730]){rond({ramps:[RUBBER],amb:.4},u,194,4.9);rond({ramps:[KB],amb:.34},u,194,3.2);}              // reservewielen in hun bak
+ rp({R:2,amb:.5,sep:1},[[600,211],[776,211],[776,238],[600,238]]);
+ rond({ramps:[KB],R:2},298,203,1.6);vak(s,{ramps:[RUPS],R:1,amb:.5},hp([[293,212],[303,212],[303,238],[293,238]]));   // lamp
+ b({ramps:[RUPS],R:2,amb:.55},[[205,540],[285,542],[285,566],[205,566]]);                                             // gereedschap op het spatbord
+ rond({ramps:[ROEST],R:2,amb:.45},1131,236,3.1);b({ramps:[ROEST],R:1.2,amb:.5},[[1252,548],[1272,552],[1268,572],[1250,570]]); // demper
+ streep(s.layer({...ver,R:1.5,amb:.6,sep:1}),hp([[187,300],[226,243],[1086,241],[1179,290]]),1.7);                    // spatbord
+ b({ramps:[HOUT],R:3,amb:.54,sep:1,pat:nerf},[[295,396],[1088,396],[1088,454],[295,454]]);                             // de lange balk
+ for(const x of [505,863])b({ramps:[KB],R:1.2,amb:.5,sep:1},[[x-7,388],[x+7,388],[x+7,466],[x-7,466]]);                 // beugels
+ const g_=s.render(),D_=(p,q,k)=>{if(!s.is('b'))return;const N_=Math.max(1,Math.round(Math.max(Math.abs(q[0]-p[0]),Math.abs(q[1]-p[1]))));for(let i=0;i<=N_;i++)darken(g_,Math.round(p[0]+(q[0]-p[0])*i/N_),Math.round(p[1]+(q[1]-p[1])*i/N_),k);},hn=(a,c,k=.66)=>D_(...hp([a,c]),k);
+ for(const u of [900,960,1020])hn([u,201],[u,232],.6);hn([842,166],[842,236],.7);hn([536,166],[536,236],.75);D_(...b8([[400,484],[400,538]]),.55);D_(...b8([[298,426],[1085,426]]),.8);
+ if(s.is('b')){const [x,y]=vast(424,206);for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(Math.min(Math.abs(i),Math.abs(j))<2)g_.put(x+i-.5,y+j-.5,i&&j?WIT[8]:RUPS[1]);} // Balkenkreuz
+ const stip=(x,y,A,R_,k)=>g_.put(x-.5+Math.cos(A)*R_,y-.5+Math.sin(A)*R_,k);
+ for(const [i,u] of PWIEL.entries()){if(!s.is(i&1?'v':'a'))continue;const [x,y]=vast(u,404.5);for(let k=0;k<4;k++)stip(x,y,(k+(f%8)/8)*Math.PI/2,2.3,MODDER[1]);stip(x,y,0,0,KB[7]);}
+ if(!s.is('t'))return g_;
+ for(let k=0;k<6;k++)for(const R_ of [3,4,5])stip(...T_,(k+(f%8)/8)*Math.PI/3,R_,KB[4]);
+ for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)if(x*x+y*y<6)g_.put(T_[0]-.5+x,T_[1]-.5+y,KB[x*x+y*y>3?3:x+y<0?7:5]);
+ for(let k=0;k<20;k++)stip(...T_,(k+(f%8)/8*2)*Math.PI/10,7.4,RUPS[1]);
+ for(let k=0;k<7;k++)for(const R_ of [1,2,3,4,5])stip(...L_,(k+(f%6)/6)*Math.PI*2/7,R_,KB[4]);stip(...L_,0,0,KB[7]);
+ return g_;}
+/* De kraan van de IV, u = 0 (ingepakt langs de balk) tot 12 (klaar). De mannen halen de buizen van de zijkant: eerst de mast in twee stukken, dan de schoren, dan de arm, de ketting en het blok. */
+const B4X=78,B4H=112;function b4armS(u){const s=Sprite(130,B4H),o={ramps:[LAK[lak].basis],R:1.6,amb:.46,sep:1},G_=B4H-4,P=(x,h)=>[B4X+x,G_-h],st=(a,b,w,q)=>streep(s.layer({...o,...q}),[P(...a),P(...b)],w),blok=(x,h,b,l,q)=>vak(s,{ramps:[STAAL],R:1.4,amb:.5,sep:1,...q},[P(x-b,h+l),P(x+b,h+l),P(x+b,h-l),P(x-b,h-l)]);
+ st([-58.5,40],[-58.5,84],1,{ramps:[STAAL],sep:0});blok(-58.5,41,1.3,3);                                                // antenne
+ if(u<8){st([-49,42.2],[17,42.2],1.7,{amb:.4});blok(18,42.4,1.8,1.6);}if(u<5)st([-34,44.6],[u<3?19:-6,44.6],1.7,{amb:.5}); // buizen langs de balk
+ if(u>=7){st([1,79],[9,40],1.5,{amb:.34});st([1,80],[29.5,40.5],1.8);blok(29.5,40.5,1.8,1.6);}                             // schoren
+ if(u>=3)st([0,38],[0,u<5?62:88],2.5);if(u>=3)blok(0,43,2,1.3,{ramps:[LAK[lak].basis]});if(u>=5){blok(0,79,2.4,2);blok(0,62,1.9,1,{ramps:[LAK[lak].basis]});}
+ const [dx,th]=armP(1),k=Math.min(1,(u-7)/4),A=[-1,44],T_=[A[0]+(dx-A[0])*k,A[1]+(th-A[1])*k];
+ if(u>=8){st(A,T_,2.1,{amb:.5});blok(T_[0],T_[1],2.2,2);}
+ const g_=s.render();if(u>=11){const a=P(0,80),b=P(...T_),n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]));for(let i=0;i<=n;i++)g_.put(Math.round(a[0]+(b[0]-a[0])*i/n),Math.round(a[1]+(b[1]-a[1])*i/n+Math.sin(i/n*Math.PI)*(u<12?5:1)),STAAL[i&1?6:3]);}
+ return g_;}
+const b3N=(d,f)=>{const n=d==='a'||d==='v'?f%8:d==='t'?f%24:0;if(vier)return vies('b4'+d+lak+n,'tank',n,viesF,()=>b4S(n,d));return vies('b3'+d+lak+n,'pz3',n,viesF,()=>b3S(n,d));},b3B=f=>geveerd(vier?'tank':'pz3',d=>b3N(d,f),onder_(F,hoog),F.fase,F.band,viesF);
+/* De kraan opgezet: dezelfde mast en dezelfde arm als in de rijstand, alleen staat de arm steiler. u = hoe ver hij is opgezet (0 tot 12). */
+const B3AW=150,B3AH=134;function b3armS(u){const s=Sprite(B3AW,B3AH),o={ramps:[LAK[lak].basis],R:1.6,amb:.46},X=75,G_=B3AH-6,[dx,th]=armP(u/12),P=(x,h)=>[X+x,G_-h];
+ streep(s.layer({...o,amb:.36}),[P(-1,64),P(-11,32)],1.7);streep(s.layer({...o,sep:1}),[P(-1,64),P(-30,33)],1.8);streep(s.layer({...o,sep:1}),[P(0,30),P(0,70)],2.3);streep(s.layer({...o,sep:1}),[P(0,WB().kraan.voet),P(dx,th)],2);
+ vak(s,{ramps:[STAAL],R:1.4,amb:.5,sep:1},[P(-1.8,71),P(1.8,71),P(1.8,68),P(-1.8,68)]);vak(s,{ramps:[STAAL],R:1.4,amb:.5,sep:1},[P(dx-2.5,th+2),P(dx+2.5,th+2),P(dx+2.5,th-3),P(dx-2.5,th-3)]);vak(s,{...o,sep:1},[P(-3,33),P(3,33),P(3.5,30),P(-3.5,30)]);
+ const g_=s.render(),ket=(a,b,z)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]));for(let i=0;i<=n;i++){const w=i/n;g_.put(Math.round(a[0]+(b[0]-a[0])*w),Math.round(a[1]+(b[1]-a[1])*w+Math.sin(w*Math.PI)*z),STAAL[i&1?6:3]);}};ket(P(0,69),P(dx,th),1.5*(1-u/12));return g_;}
+const b3arm=()=>{const u=Math.round(Kr.steun*12);if(vier)return maak('b4arm'+lak+u,()=>b4armS(u));return maak('b3arm'+lak+u,()=>b3armS(u));};
+// de handketting: een lus naast het takelblok, die meeloopt als er gehesen wordt
+function handKet(cx,cy){const [x,y]=tip(),n=44,f=Math.round((Kr.ph||0)*2.2);for(let i=0;i<n;i++){const u=i/n;g.fillStyle=css(STAAL[(i+f)&1?6:3]);g.fillRect(Math.round(x+3+u*4)-cx,Math.round(y+i)-cy,1,1);g.fillStyle=css(STAAL[(i-f)&1?5:2]);g.fillRect(Math.round(x+3+u*8)-cx,Math.round(y+i)-cy,1,1);}}
+function tekenB4(f,cx,cy){const o=tril(F),op=Kr.stempel>0,t_=op&&!Kr.vast&&Math.abs(Kr.lv)>1,w_=op&&bezig&&bezig.per,[mx,my]=punt(o,op?w_?14+Math.sin(ktik/90)*8:19:10,op?37:23);toonMens(t_?'takel':w_?'werk':op?'steun':'rust',t_?(Kr.ph||0)*.9:w_?ktik/12:ktik/170,'monteur',mx,my,op?-1:1,cx,cy);if(w_)toonMens('werk',ktik/13+3,'monteur',punt(o,-8,37)[0],punt(o,-8,37)[1],1,cx,cy);plaat(b3B(f),o,PO,PG,cx,cy);plaat(b3arm(),o,B4X-BA(),B4H-4,cx,cy);if(op&&!Kr.vast)handKet(cx,cy-Math.round(zij()));}
+function tekenB3(f,cx,cy){if(vier)return tekenB4(f,cx,cy);const o=tril(F),op=Kr.stempel>0,[mx,my]=punt(o,6,33);if(op)plaat(b3arm(),o,75-BA(),B3AH-6,cx,cy);else plaat(maak('b3kraan'+lak,b3kraanS),o,P3O,B3KG,cx,cy);if(op){const t_=!Kr.vast&&Math.abs(Kr.lv)>1,w_=bezig&&bezig.per;toonMens(t_?'takel':w_?'werk':'steun',t_?(Kr.ph||0)*.9:w_?ktik/12:ktik/170,'monteur',mx+8,my,-1,cx,cy);if(!Kr.vast)handKet(cx,cy-Math.round(zij()));}else toonMens(Math.abs(F.v)>.4||K?'zij':'rust',ktik/170,'monteur',mx,my,1,cx,cy);plaat(b3B(f),o,P3O,P3G,cx,cy);}
 /* Grondanker Sd.Ah. 40, naar de foto's: vakwerk met kabelrol, breed sikkelvormig blad en twee wielen. De kop zit op (AKX, AKG-hoogte).
    Stand i: 0 = achter de wagen, 1 tot 8 = de wielen klappen naar achteren, 9 tot 24 = het blad gaat de grond in. Alles onder de grond valt weg. */
 const AKX=198,AKG=70,ASTAND=24,astand=()=>AN.neer>0?8+Math.max(1,Math.round(Math.min(1,AN.neer)*16)):Math.round((AN.vouw||0)*8);
@@ -1526,7 +1635,15 @@ function tekenAnker(cx,cy){if(!AN)return;const c=ankB(astand());
  if(AN.aan){const f=punt(F,NEUS-2,12),sl=neusT()<AN.lv-1?5:0;koord(f,[AN.x-12,hoog(AN.x)-3],sl,STAAL[sl?4:6],cx,cy);}}
 /* de drievoudige kabel: wagen - slee - kop van het anker - slee. Dit deel ligt achter de wagen; tekenSlee tekent de slee en de sleepkabels naar het wrak */
 function tekenTrek(hF,cx,cy){const x=slee(),y=hoog(x),kop=[AN.x-10,hoog(AN.x)-5],strak=K.T>.3,k=STAAL[strak?6:4],sl=strak?0:8;koord([kop[0],kop[1]-2],[x+14,y-9],sl,k,cx,cy);koord([kop[0],kop[1]+1],[x+14,y-5],sl,k,cx,cy);koord(hF,[x+14,y-12],sl,k,cx,cy);}
-function tekenSlee(hW,cx,cy){const x=slee(),y=hoog(x),k=STAAL[K.T>.3?6:4],sl=K.T>.3?0:5,b=OPDRACHT.greppel&&hW[0]<randX()-4?[randX(),hoogW(randX())-8]:null;for(const d of [0,4]){const a=[x-21,y-7+d*.4],c=[hW[0],hW[1]-2+d];if(b){koord(a,[b[0],b[1]+d*.3],0,k,cx,cy);koord([b[0],b[1]+d*.3],c,sl,k,cx,cy);}else koord(a,c,sl,k,cx,cy);}
+// waar de kabel op de kraterrand ligt: op de balken, of ingesneden in de klei. Niets als hij er vrij overheen gaat
+const lipP=(a,b)=>{const x=OPDRACHT.wrak+24,y=kgrond(x)-(R.rand?4:0);return a[0]<x-3&&a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])>y?[x,y]:null;};
+// naar de tekening op blz. 108 van het boek: balken plat naast elkaar, dwars onder de kabel, met de bocht van de rand mee
+const RANDB=[2,8,14,20,26,32,38,44],kratRandS=()=>{const s=Sprite(58,36),y0=x=>10+kdiep(OPDRACHT.wrak+x),L=RANDB.map(x=>[x+6,y0(x),Math.atan((y0(x+3)-y0(x-3))/6)]);for(const [x,y,h] of L){const c=Math.cos(h),q=Math.sin(h),P=(a,b)=>[x+a*c-b*q,y+a*q+b*c];vak(s,{ramps:[HOUT],R:2,amb:.44,sep:1},[P(-2.9,-3),P(2.9,-3),P(2.9,2.4),P(-2.9,2.4)]);}const g_=s.render();for(const [x,y] of L){const a=Math.round(x),b=Math.round(y);g_.put(a,b,PLANK[3]);g_.put(a-1,b-1,PLANK[5]);}return g_;};
+function tekenLier(cx,cy){const W_=OPDRACHT.wrak,T=ktik/120,l=bezig&&bezig.poten;if(R.rand||bezig&&bezig.rand&&bezig.T>bezig.duur*.6)g.drawImage(maak('kraterrand',kratRandS),W_-6-cx,Math.round(kgrond(W_+24))-10-cy);
+ if(W.blok>0){const x=W.blok-26;g.drawImage(maak('blok',blokS),Math.round(x)-11-cx,Math.round(kgrond(x)+kdiep(x))-15-cy);}
+ if(l){const u=bezig.T/bezig.duur;for(const [d,k] of [[52,1],[88,-1]])toonMens(u<.2?'kniel':'op',u<.2?0:T*5,'veld',W.x+d,kgrond(W.x+d)+3,k,cx,cy,2);}
+ else if(K||W.leg>0){const m=Math.abs(W.v)>.03;toonMens(W.leg>0?'werk':m?'steun':'zij',T*(W.leg>0?8:1),'veld',W_-80,kgrond(W_-80)+1,1,cx,cy,2);}}
+function tekenSlee(hW,cx,cy){const x=slee(),y=hoog(x),k=STAAL[K.T>.3?6:4],sl=K.T>.3?0:5,b=trekB()?lipP(hW,[x,y-7]):OPDRACHT.greppel&&hW[0]<randX()-4?[randX(),hoogW(randX())-8]:null;for(const d of [0,4]){const a=[x-21,y-7+d*.4],c=[hW[0],hW[1]-2+d];if(b){koord(a,[b[0],b[1]+d*.3],0,k,cx,cy);koord([b[0],b[1]+d*.3],c,sl,k,cx,cy);}else koord(a,c,sl,k,cx,cy);}
  g.drawImage(maak('slee'+lak,sleeS),Math.round(x)-25-cx,Math.round(y)-17-cy);lip(x-14,x+20,cx,cy);}
 const tekenRand=(cx,cy)=>{if(berge&&K&&K.soort==='katrol')g.drawImage(maak('rand',randS),Math.round(randX())-12-cx,Math.round(hoogW(randX()))-7-cy);};
 function plaat(c,o,ox,oy,cx,cy){g.save();g.translate(Math.round(o.x)-cx,Math.round(o.y)-cy);g.rotate(o.h);g.drawImage(c,-ox,-oy);g.restore();}
@@ -1726,7 +1843,7 @@ function schwimS(f){const s=Sprite(SW,44),d=(o,q)=>vak(s,{ramps:[VK||GEEL],R:3,a
  streep(s.layer({ramps:[STAAL],R:1,amb:.5}),sw([[650,86],[696,164]]),1.3);streep(s.layer({ramps:[STAAL],R:1,amb:.45}),sw([[452,106],[438,186]]),1);
  const g_=s.render(),ln=lijnen(g_,sw);ln([576,244],[730,214],.55);ln([462,20],[448,104],.78);for(const u of [620,680])ln([u,212],[u+4,250],.5);ln([480,192],[480,256],.75);
  for(const [x,y] of SWIEL)moeren(g_,x,y,f,3);return g_;}
-const VSNEL={blitz:4.6,pz:3.6,kubel:5.6,schwim:5.1},KLEIN={kubel:1,schwim:1},UITL={pz:[60,21],blitz:[58,12],kubel:[40,9],schwim:[38,19]},COLONNE=[['pz','blitz','blitz'],['kubel','pz','blitz'],['kubel','blitz','blitz'],['schwim','kubel'],['schwim','pz']], // uitlaat: hoe ver achter het midden en hoe hoog
+const VSNEL={blitz:9.7,pz:5,kubel:11.1,schwim:11.1},KLEIN={kubel:1,schwim:1},UITL={pz:[60,21],blitz:[58,12],kubel:[40,9],schwim:[38,19]},COLONNE=[['pz','blitz','blitz'],['kubel','pz','blitz'],['kubel','blitz','blitz'],['schwim','kubel'],['schwim','pz']], // uitlaat: hoe ver achter het midden en hoe hoog
  vrijeWeg=(a,b)=>{if(a<40||b>WP-120)return false;const W_=OPDRACHT.wrak,S=OPDRACHT.breng&&!OPDRACHT.mun?OPDRACHT.stel:null;if(!OPDRACHT.breng&&b>W_-400&&a<W_+400||S!==null&&b>S-280&&a<S+280)return false;for(let x=a;x<b;x+=8)if(RUW[Math.round(x)]===MOD)return false;return true;};
 /* Camouflage van het verkeer. Vanaf 1943: donkergeel uit de fabriek, groen en roodbruin er door de eenheid zelf op gespoten; geen twee gelijk.
    Elk voertuig is in elke verf een keer getekend. Een patroon kiest per beeldpunt uit welke tekening de kleur komt, zodat licht, naden en randen kloppen en banden, ruiten en zeil vanzelf vrij blijven. */
@@ -1791,14 +1908,17 @@ function tekenKanon(cx,cy){if(R.mun){tekenAanh(cx,cy);return;}tekenB('bij',cx,cy
  zetVw(vw);zet(kn_,W.x,W.y+y0-R.trek*3-tr,W.h,72,0);zetVw(wl);
  if(ligt)g.drawImage(maak('kwater',waterS),Math.round(kmid())-KRW/2-cx,kkY()-cy);
  if(R.last){const [bx,by]=haakNu(),c=Math.cos(W.h),z=Math.sin(W.h);for(const [a,b] of [[-22,30],[20,27]]){const x=W.x+a*c+b*z,y=W.y-R.trek*3+a*z-b*c;koord([bx,by+11],[x,y],0,STAAL[2],cx,cy);}}}
+const KSTAP=5,kpN=()=>{const a=Math.ceil((W.koe||0)/KSTAP)*KSTAP;return a>=180?0:a<=0?1:a;};
 function tekenR(fz,cx,cy){if(R.kanon){tekenRook(cx,cy,1);if(R.baan<=.5)tekenKanon(cx,cy);return;}const B=R.B,mot=(m,x,y)=>g.drawImage(OPDRACHT.bak?maak('bakk'+m.n,()=>bakS(true,m.n==='oud')):maak('mot'+m.n,()=>motorS(m.n==='oud')),Math.round(x)-(OPDRACHT.bak?15:17)-cx,Math.round(y)-(OPDRACHT.bak?18:28)-cy),open=!R.vast&&(OPDRACHT.bak?!R.dicht:R.M[0].plek!=='tank'||R.last),fT=fz(W,24);
- let last=null;if(R.last){const [bx,by]=haakNu(),x=bx-Math.sin(Kr.zw)*30;last=()=>{const X=Math.round(bx-Math.sin(Kr.zw)*16);g.drawImage(maak('tuig',tuigS),X-13-cx,Math.round(by+13)-cy);mot(R.last,x,by+MOT);};last.x=x;}
- if(open&&OPDRACHT.bak){const [x,y]=punt(W,-40,38);g.drawImage(maak('voorplaat',voorplaatS),Math.round(x)-18-cx,Math.round(y)-8-cy);}else if(open)g.drawImage(maak('luik',luikS),Math.round(motX())-17-cx,Math.round(W.y)-50-cy);
- for(const m of R.M)if(m.plek==='bak'){const [x,y]=punt(B,m.dx,25+bn());mot(m,x,y);}
- const bak=last&&last.x>W.x+62;if(bak)last();
- if(B.x>cx-150&&B.x<cx+VW+150){g.save();g.translate(0,-bn());const f=fz(B,24);plaat(vies('blitz'+f%8,'blitz',f,B.vies,()=>blitzS(f%8)),tril(B),71,BG,cx,cy);g.restore();}
+ let last=null;if(R.last){const [bx,by]=haakNu(),x=bx-Math.sin(Kr.zw)*30;last=()=>{const X=Math.round(bx-Math.sin(Kr.zw)*16);if(berge)for(const d of [-9,8])koord([X,by+10],[x+d,by+MOT-MHO+2],0,STAAL[5],cx,cy);else g.drawImage(maak('tuig',tuigS),X-13-cx,Math.round(by+13)-cy);mot(R.last,x,by+MOT);};last.x=x;}
+ if(open&&OPDRACHT.bak){const [x,y]=punt(W,-40*W.kant,38);g.drawImage(maak('voorplaat',voorplaatS),Math.round(x)-18-cx,Math.round(y)-8-cy);}else if(open)g.drawImage(maak('luik',luikS),Math.round(motX())-17-cx,Math.round(W.y)-50-cy);
+ for(const m of R.M)if(m.plek==='bak'){const [x,y]=punt(B,m.dx,25+bn()+(m.diep?4:0));mot(m,x,y);}
+ const bak=last&&KANTR()*(last.x-W.x)>62;if(bak)last();
+ if(B.x>cx-150&&B.x<cx+VW+150){g.save();g.translate(0,-bn());const k_=KANTR(),f=fz({fase:B.fase*k_},24),o=tril(B);if(k_>0)plaat(vies('blitz'+f%8,'blitz',f,B.vies,()=>blitzS(f%8)),o,71,BG,cx,cy);else{g.translate(Math.round(o.x)-cx,Math.round(o.y)-cy);g.rotate(o.h);g.scale(-1,1);g.drawImage(vies('blitz'+f%8,'blitz',f,B.vies,()=>blitzS(f%8)),-71,-BG);}g.restore();}
  tekenRook(cx,cy,2);if(last&&!bak)last();
- tekenRook(cx,cy,1);if(W.kant<0)plaat(maak('pzL'+(open?1:0)+Math.round(W.vies*VST),()=>spiegel(vies('pzO'+(open?1:0),'tank',0,W.vies,()=>panzerS(0,2,open)))),W,PW-PO,PG,cx,cy);else if(open)plaat(vies('pzB','tank',0,W.vies,()=>panzerS(0,0,2)),W,PO,PG,cx,cy);else plaat(tankB(W,fT,OPDRACHT.bak?0:1,W.vies),tril(W),PO,PG,cx,cy);}
+ tekenRook(cx,cy,1);if(R.uit)return;
+ if(R.loopt&&W.koe<=0){const [x,y]=punt(W,-16.8*W.kant,37);toonMens('op',ktik/11,'tank',x,y,1,cx,cy);}
+ if(W.kant<0&&R.loopt){const S_={fase:-W.fase},c=tankB(S_,fz(S_,24),kpN(),W.vies,q=>onder_(W,hoogW)(-q),-W.v),o=tril(W);g.save();g.translate(Math.round(o.x)-cx,Math.round(o.y)-cy);g.rotate(o.h);g.scale(-1,1);g.drawImage(c,-PO,-PG);g.restore();}else if(W.kant<0)plaat(maak('pzL'+kpN()+(open?1:0)+Math.round(W.vies*VST),()=>spiegel(vies('pzO'+kpN()+(open?1:0),'tank',0,W.vies,()=>panzerS(0,kpN(),open?OPDRACHT.bak?2:1:0)))),W,(kpN()?PW+32:PW)-PO,PG,cx,cy);else if(open)plaat(vies('pzB','tank',0,W.vies,()=>panzerS(0,0,2)),W,PO,PG,cx,cy);else plaat(tankB(W,fT,kpN(),W.vies),tril(W),PO,PG,cx,cy);}
 const slootV=()=>!!OPDRACHT.greppel&&W.x<TOP()+90,tekenPz=(fz,cx,cy)=>OPDRACHT.rups?plaat(pz3B(fz(W,24)),W,P3O,P3G,cx,cy):plaat(tankB(W,fz(W,24),0,W.vies),W,PO,PG,cx,cy);
 // de sloot, doorgesneden aan de kant van de kijker: gras aan de rand, natte klei, glijsporen op de helling en water onderin
 const SLW=320,SLH=96,SL0=130,SLY=26;
@@ -1828,7 +1948,7 @@ function teken(){const cx=Math.round(cam.x),cy=Math.round(cam.y);{const o=-((cx*
  if(OPDRACHT.rups)tekenRups(cx,cy);
  const naast=zij();if(naast>0)tekenF();if(R)tekenR(fz,cx,cy);else if(!slootV())tekenPz(fz,cx,cy);if(OPDRACHT.rups)rupsVolk(cx,cy);if(slootV()){}else if(!R||!R.kanon)lip(W.x-72,W.x+72,cx,cy);else if(R.mun)lip(W.x-9,W.x+10,cx,cy);else if(R.baan<=.5)lip(W.x-24,W.x+92,cx,cy);
  tekenAnker(cx,cy);const hF=punt(F,F_ACHTER+2,15),hW=punt(W,W_VOOR,15);
- const kabel_=()=>{const strak=K.T>.3,k=K.T>WAARDE.lier-1?GLOED[3]:STAAL[strak?6:4],sl=strak?0:9;if(berge&&K.soort==='katrol')tekenSlee(hW,cx,cy);else if(K.soort==='katrol'){const an=[K.anker-4,hoog(K.anker)-13];koord(hF,[hW[0]+6,hW[1]-5],sl,k,cx,cy);koord(an,[hW[0]+6,hW[1]+4],sl+1,k,cx,cy);g.drawImage(maak('katrol',katrolS),Math.round(hW[0])-cx,Math.round(hW[1])-8-cy);g.drawImage(maak('anker',ankerS),Math.round(an[0])-8-cx,Math.round(an[1])-9-cy);}else koord(hF,hW,sl,k,cx,cy);};if(K&&berge&&K.soort==='katrol')tekenTrek(hF,cx,cy);if(K&&!slootV())kabel_();
+ const kabel_=()=>{const strak=K.T>.3,k=K.T>WAARDE.lier-1?GLOED[3]:STAAL[strak?6:4],sl=strak?0:9;if(berge&&K.soort==='katrol')tekenSlee(hW,cx,cy);else if(K.soort==='katrol'){const an=[K.anker-4,hoog(K.anker)-13];koord(hF,[hW[0]+6,hW[1]-5],sl,k,cx,cy);koord(an,[hW[0]+6,hW[1]+4],sl+1,k,cx,cy);g.drawImage(maak('katrol',katrolS),Math.round(hW[0])-cx,Math.round(hW[1])-8-cy);g.drawImage(maak('anker',ankerS),Math.round(an[0])-8-cx,Math.round(an[1])-9-cy);}else{const b=trekB()?lipP(hW,hF):null;if(b){koord(hF,b,sl,k,cx,cy);koord(b,hW,0,k,cx,cy);}else koord(hF,hW,sl,k,cx,cy);}};if(K&&berge&&K.soort==='katrol')tekenTrek(hF,cx,cy);if(K&&!slootV()&&!trekB())kabel_();
  if(sleep&&!R){koord(hF,hW,0,STAAL[3],cx,cy);koord([hF[0],hF[1]+1],[hW[0],hW[1]+1],0,STAAL[6],cx,cy);koord([hF[0],hF[1]+2],[hW[0],hW[1]+2],0,STAAL[0],cx,cy);}
  if(F.balk>0||bezig&&bezig.balk)g.drawImage(maak('balk',balkS),Math.round(F.x)-(berge?60:76)-cx,Math.round(hoog(F.x-16))-1-cy);
  if(!(naast>0))tekenF();if(berge&&staat()>0)tekenHaak(...tip(),cx,cy);
@@ -1838,15 +1958,15 @@ function teken(){const cx=Math.round(cam.x),cy=Math.round(cam.y);{const o=-((cx*
  tekenRook(cx,cy,0);tekenB('F',cx,cy);if(kraan)tekenKraan(cx,cy,0);if(berge)tekenB3(fz(F,24),cx,cy);else plaat(famoB(fz(F,24)),tril(F),FO,FG,cx,cy);if(kraan)tekenKraan(cx,cy,1);if(!berge)g.drawImage(vies('wiel'+lak+wf,'wiel',wf,viesF,()=>wielS(wf)),Math.round(wx)-16-cx,Math.round(wy)-29-cy);
  g.restore();if(berge){if(!(naast>0))lip(F.x-66,F.x+64,cx,cy);}else lip(F.x-98,F.x+94,cx,cy);}
  if(OPDRACHT.greppel){tekenSloot(cx,cy);if(slootV()){tekenRand(cx,cy);tekenPz(fz,cx,cy);slootWater(cx,cy);slootVolk(cx,cy);if(K)kabel_();}}
- if(R&&R.kanon){tekenKrater(cx,cy);if(R.baan>.5)tekenKanon(cx,cy);}
+ if(R&&R.kanon){const l_=trekB();tekenKrater(cx,cy);if(l_)tekenLier(cx,cy);if(R.baan>.5)tekenKanon(cx,cy);if(l_&&K)kabel_();}
  tekenPloeg(cx,cy,true);
  if(F.graaf)for(const d of [-66,34])g.drawImage(maak('aarde',aardeS),Math.round(F.x+d)-17-cx,Math.round(hoog(F.x+d))-11-cy);
- if(bezig&&!bezig.rups){const u=bezig.T/bezig.duur,heen=bezig.loop?(u<.45?u/.45:u<.6?1:1-(u-.6)/.4):.12+Math.sin(u*20)*.02,kn_=R&&R.kanon,a=berge&&R&&!kn_?W.x+W_VOOR+4:voorbij||kn_?fAchter()-6:F.x+(berge?68:98),b=berge&&R&&!kn_?motX()-16:kn_&&!voorbij?W.x+22:voorbij?wVoor()+16:W.x-96,x=mix(a,b,heen),l=bezig.loop?(u<.45||u>.6):Math.sin(u*20)*Math.cos(u*20)>0&&false;
+ if(bezig&&!bezig.rups&&!bezig.poten){const u=bezig.T/bezig.duur,heen=bezig.loop?(u<.45?u/.45:u<.6?1:1-(u-.6)/.4):.12+Math.sin(u*20)*.02,kn_=R&&R.kanon,a=naastR()?W.x+KANTR()*(W_VOOR+4):voorbij||kn_?fAchter()-6:F.x+(berge?68:98),b=naastR()?motX()-16*KANTR():kn_&&!voorbij?W.x+22:voorbij?wVoor()+16:W.x-96,x=trekB()?bezig.rand?OPDRACHT.wrak+36+Math.sin(u*9)*5:bezig.koord?mix(fAchter()-6,OPDRACHT.wrak+34,heen):mix(a,b,heen):mix(a,b,heen),l=bezig.loop?(u<.45||u>.6):Math.sin(u*20)*Math.cos(u*20)>0&&false;
   if(bezig.loop&&voorbij&&bezig.koord&&u<.6)koord(hF,[x,hoogW(x)-20],10,STAAL[4],cx,cy);toonMens(l?'loop':'werk',l?ktik/11:ktik/16,'monteur',x,rand(x)+4+(OPDRACHT.greppel&&voorbij?dal(x)+baanW(x)-3:0),(b>a)===(u<.6||!bezig.loop)?1:-1,cx,cy);}
  if(knapT>0){const e=knapT/.7;koord(hF,[hF[0]-90*e,hF[1]-30*Math.sin(knapT*20)*e],20,STAAL[7],cx,cy);}
  for(const p of deel){g.fillStyle=css(p.k);g.fillRect(Math.round(p.x)-cx,Math.round(p.y)-cy,p.s,p.s);}
  const Z=SFEER[sfeer];if(Z.licht){g.globalCompositeOperation='multiply';g.fillStyle=css(Z.licht);g.fillRect(0,0,VW,VH);g.globalCompositeOperation='source-over';}
- if(Z.lamp){g.globalCompositeOperation='lighter';if(stand==='rij'||stand==='klaar'){const [lx,ly]=berge?punt(F,49,31):punt(F,87,30);g.save();g.translate(Math.round(lx)-cx,Math.round(ly)-8-cy);g.rotate(F.h);g.drawImage(maak('bundel',()=>({canvas:bundelS})),0,0);g.fillStyle=css(LAMP[3]);g.fillRect(-1,7,2,3);g.restore();}
+ if(Z.lamp){g.globalCompositeOperation='lighter';if(stand==='rij'||stand==='klaar'){const [lx,ly]=vier?punt(F,51,33):berge?punt(F,49,31):punt(F,87,30);g.save();g.translate(Math.round(lx)-cx,Math.round(ly)-8-cy);g.rotate(F.h);g.drawImage(maak('bundel',()=>({canvas:bundelS})),0,0);g.fillStyle=css(LAMP[3]);g.fillRect(-1,7,2,3);g.restore();}
   for(const [x,n] of DECOR)if(n==='huis0'){const y=voetY(x,n,240)-132-cy;for(const u of [46,88]){g.fillStyle=css(LAMP[2]);g.fillRect(x-120+u-cx,y+80,6,6);g.fillRect(x-120+u+7-cx,y+80,6,6);g.fillRect(x-120+u-cx,y+87,6,9);g.fillRect(x-120+u+7-cx,y+87,6,9);}}g.globalCompositeOperation='source-over';}
  if(Z.regen)regen(cx,cy);}
 
@@ -1878,16 +1998,16 @@ let knSig=null;const OND=['road','grass','mud'];
 function hud(){if(!$('hud').classList.contains('aan'))return;$('doel').textContent=doel();$('meld').textContent=meldT>0?$('meld').textContent:'';
  $('links').innerHTML=tijd(t)+'<br>'+Math.round(Math.abs(F.v)*3.6)+' km/h<br>ground: '+(aandeel(F,FT)>0&&aandeel(F,FT)<1?'half mud':OND[ruw(F.x-30)])+(F.graaf?'<br>dug in':'')+(F.zak>.3?'<br>sinking':'')+(R?R.mun&&R.n?'<br>crates '+R.K.length+' of '+R.n:'':'<br>cable '+kabelL+' m')+(schade>=1?'<br>damage '+Math.round(schade)+'%':'');
  const m=K||sleep;$('meter').style.display=m?'block':'none';if(m){const T=Math.abs(m.T);$('mnaam').textContent=K?'TENSION':m.T>=0?'BAR PULLING':'WRECK PUSHING';$('mt').textContent=kom(T)+' t';const b=$('balk').firstElementChild;b.style.width=cl(T/20*100,0,100)+'%';b.style.background=T>14?'var(--rood)':T>11?'var(--geel)':'var(--groen)';
-  $('ml').style.left=WAARDE.lier/20*100+'%';$('mb').style.left=WAARDE.breek*(1-(K?K.slijt:0))/20*100+'%';$('mb').style.display=K?'block':'none';$('ml').style.display=K&&!berge?'block':'none';$('mu').textContent=K?(K.soort==='katrol'?'at the wreck: '+kom(T*(berge?WAARDE.b3.katrol:WAARDE.katrol))+' t':'red: cable snaps'):'';}
+  $('ml').style.left=WAARDE.lier/20*100+'%';$('mb').style.left=WAARDE.breek*(1-(K?K.slijt:0))/20*100+'%';$('mb').style.display=K?'block':'none';$('ml').style.display=K&&!berge?'block':'none';$('mu').textContent=K?(K.soort==='katrol'?'at the wreck: '+kom(T*(berge?WB().katrol:WAARDE.katrol))+' t':'red: cable snaps'):'';}
  $('bezig').style.display=bezig?'block':'none';if(bezig){$('bezig').firstElementChild.textContent=bezig.naam;$('bezig').querySelector('i').style.width=bezig.T/bezig.duur*100+'%';}
  const A=acties(),sig=A.map(a=>a.k+a.n).join();if(sig===knSig)return;knSig=sig;
  $('knoppen').replaceChildren(...[['rem','◄'],['gas','►']].map(([w,n])=>{const b=document.createElement('button');b.className='kn rij';b.textContent=n;houd(b,w);return b;}),...A.map(a=>{const b=document.createElement('button'),u=document.createElement('u');b.className='kn'+(a.h?' hoofd':'');u.textContent=a.l;b.append(u,a.n);if(a.vast)houd(b,a.vast);else b.onclick=()=>{b.blur();a.f();};return b;}));}
 function houd(b,w){b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();in_[w]=1;try{b.setPointerCapture(e.pointerId);}catch(_){}});for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>{in_[w]=0;});}
 /* ---------- werkplaats: tussen twee opdrachten ---------- */
 const LNAAM={yellow:'SAND',camo:'CAMO',grey:'GREY'};
-function lakTekenen(){const l=lak,k_=kraan;if(k_||berge&&OPDRACHT.kraan&&!OPDRACHT.kanon){tankWerk(OPDRACHT.bak?0:1);for(let i=0;i<8;i++)werk.push(()=>maak('blitz'+i,()=>blitzS(i)));if(berge)for(let d=-51;d<=51;d++)werk.push(()=>{if(l===lak&&berge)maak('b3arm'+l+'12_'+d,()=>b3armS(d,12));});else for(let h=WAARDE.kraan.hoek[0];h<=WAARDE.kraan.hoek[1];h+=.5)werk.push(()=>{if(l===lak)maak('kraan'+l+h+'_'+WAARDE.kraan.lengte,()=>kraanS(h,WAARDE.kraan.lengte));});}
+function lakTekenen(){const l=lak,k_=kraan;if(k_||berge&&OPDRACHT.kraan&&!OPDRACHT.kanon){tankWerk(OPDRACHT.bak?0:1);for(let i=0;i<8;i++)werk.push(()=>maak('blitz'+i,()=>blitzS(i)));if(berge)for(let d=0;d<=12;d++)werk.push(()=>{if(l===lak&&berge)vier?maak('b4arm'+l+d,()=>b4armS(d)):maak('b3arm'+l+d,()=>b3armS(d));});else for(let h=WAARDE.kraan.hoek[0];h<=WAARDE.kraan.hoek[1];h+=.5)werk.push(()=>{if(l===lak)maak('kraan'+l+h+'_'+WAARDE.kraan.lengte,()=>kraanS(h,WAARDE.kraan.lengte));});}
  if(berge)b3Werk();else famoWerk();vooraf();}
-const DEEL_={'0':1,b:1,m:1,a:8,v:8},famoWerk=()=>{const l=lak,k_=kraan;for(const [d,n] of Object.entries({...DEEL_,m:0,t:6}))for(let i=0;i<n;i++)werk.push(()=>{if(l===lak&&k_===kraan)famoN(d,i);});for(let i=0;i<8;i++)werk.push(()=>{if(l===lak)maak('wiel'+l+i,()=>wielS(i));});},b3Werk=()=>{const l=lak;werk.push(()=>{maak('b3kraan'+l,b3kraanS);});if(AN)for(let i=0;i<=ASTAND;i++)werk.push(()=>{if(l===lak&&berge)ankB(i);});for(const [d,n] of Object.entries({...DEEL_,t:24}))for(let i=0;i<n;i++)werk.push(()=>{if(l===lak&&berge)b3N(d,i);});},pz3Werk=()=>{for(const [d,n] of Object.entries({...DEEL_,t:24}))for(let i=0;i<n;i++)werk.push(()=>pz3N(d,i));for(const [h,...P] of [['trek',1,0],['draag',0],['loop',1,0],['kniel',1],['hamer',1],['steun',0],['werk',0]])for(const k of P)for(let i=0;i<HOUDING[h][0];i++)werk.push(()=>maak('m'+h+i+'tank'+k,()=>mensS({...HOUDING[h][1](i),pak:'tank',pet:k})));for(let i=24;i<72;i++)werk.push(()=>pz3N('t',i));},tankWerk=kp_=>{for(const [d,n] of Object.entries({...DEEL_,t:24}))for(let i=0;i<n;i++)werk.push(()=>tankN(d,i,kp_,W.vies));};
+const DEEL_={'0':1,b:1,m:1,a:8,v:8},famoWerk=()=>{const l=lak,k_=kraan;for(const [d,n] of Object.entries({...DEEL_,m:0,t:6}))for(let i=0;i<n;i++)werk.push(()=>{if(l===lak&&k_===kraan)famoN(d,i);});for(let i=0;i<8;i++)werk.push(()=>{if(l===lak)maak('wiel'+l+i,()=>wielS(i));});},b3Werk=()=>{const l=lak;werk.push(()=>{vier?b3arm():maak('b3kraan'+l,b3kraanS);});if(AN)for(let i=0;i<=ASTAND;i++)werk.push(()=>{if(l===lak&&berge)ankB(i);});for(const [d,n] of Object.entries({...DEEL_,t:24}))for(let i=0;i<n;i++)werk.push(()=>{if(l===lak&&berge)b3N(d,i);});},pz3Werk=()=>{for(const [d,n] of Object.entries({...DEEL_,t:24}))for(let i=0;i<n;i++)werk.push(()=>pz3N(d,i));for(const [h,...P] of [['trek',1,0],['draag',0],['loop',1,0],['kniel',1],['hamer',1],['steun',0],['werk',0]])for(const k of P)for(let i=0;i<HOUDING[h][0];i++)werk.push(()=>maak('m'+h+i+'tank'+k,()=>mensS({...HOUDING[h][1](i),pak:'tank',pet:k})));for(let i=24;i<72;i++)werk.push(()=>pz3N('t',i));},tankWerk=kp_=>{for(const [d,n] of Object.entries({...DEEL_,t:24}))for(let i=0;i<n;i++)werk.push(()=>tankN(d,i,kp_,W.vies));};
 function kies(k){if(!LAK[k]||k===lak)return;lak=k;U.lak=k;bewaar();ruis(.35,2600,.35);lakTekenen();werkBord();}
 // wassen: in stapjes schoon, net als in OFFROAD
 let wasT=0;$('was').onclick=e=>{if(wasT||e.target.tagName!=='BUTTON')return;ruis(1.5,5000,.45);let n=0;wasT=setInterval(()=>{viesF=n>8?0:viesF*.72;if(++n>10){clearInterval(wasT);wasT=0;toon(1047,.3,'triangle',.3);if(!proef){U.vuil=0;bewaar();}if(stand==='werk')werkBord();}},140);};
@@ -1897,15 +2017,15 @@ function werkBord(){$('was').style.display=viesF>.04?'':'none';$('kl').replaceCh
  $('lad').style.display=o.mun&&!onderweg?'':'none';$('lk').replaceChildren(kn('TRAILER ONLY','SAFE',!extra,false,()=>{extra=false;}),kn('+4 LOOSE CRATES','UP TO +60 POINTS',extra,false,()=>{extra=true;}));if(o.mun&&vers&&stand==='werk'&&!onderweg&&R&&R.mun&&!!R.n!==extra)munklus();
  $('wag').replaceChildren(kn('Sd.Kfz. 9','WINCH AND SPADE',!kraan&&!berge,false,()=>neemWagen('lier')),heb?kn('Sd.Kfz. 9/1','CRANE, NO SPADE',kraan,false,()=>neemWagen('kraan')):kn('Sd.Kfz. 9/1',U.punten<prijs?'CRANE: '+prijs+' POINTS':'BUY CRANE FOR '+prijs,false,U.punten<prijs,()=>{U.punten-=prijs;U.kraan=true;neemWagen('kraan');ruis(.3,1800,.4);toon(520,.3,'triangle',.25);}),...bergeKn(kn));}
 // de Bergepanzer III komt vrij als je een Panzer III hebt binnengebracht; het grondanker koop je er los bij
-function bergeKn(kn){const w=WAARDE.b3,vrij=U.b3||proef,koop=(p_,f)=>()=>{U.punten-=p_;f();ruis(.3,1800,.4);toon(520,.3,'triangle',.25);},L=[];
- if(vrij)L.push(kn('Bergepanzer III','SMALL CRANE, NO WINCH',berge,false,()=>neemWagen('b3')));else if(!U.best7)L.push(kn('Bergepanzer III','RECOVER A PANZER III FIRST',false,true,()=>{}));
- else L.push(kn('Bergepanzer III',U.punten<w.prijs?w.prijs+' POINTS':'BUY FOR '+w.prijs,false,U.punten<w.prijs,koop(w.prijs,()=>{U.b3=true;neemWagen('b3');})));
- if(vrij){const h=U.anker||proef;L.push(kn('GROUND ANCHOR',h?lierklus()?'COMES ALONG':'STAYS HERE THIS TIME':U.punten<w.ankerprijs?w.ankerprijs+' POINTS':'BUY FOR '+w.ankerprijs,!!h&&berge&&lierklus(),!h&&U.punten<w.ankerprijs||!!h,koop(h?0:w.ankerprijs,()=>{U.anker=true;neemWagen('b3');bewaar();})));}
- return L;}
+function bergeKn(kn){const koop=(p_,f)=>()=>{U.punten-=p_;f();ruis(.3,1800,.4);toon(520,.3,'triangle',.25);},L=[];
+  for(const [k,n,uit,eis,vrij_,w] of [['b3','Bergepanzer III','SMALL CRANE, NO WINCH','RECOVER A PANZER III FIRST',U.best7,WAARDE.b3],['b4','Bergepanzer IV','TALLER CRANE, MORE GRIP','GET THE PANZER IV OUT OF THE DITCH FIRST',U.best4,WAARDE.b4]])
+   L.push(U[k]||proef?kn(n,uit,berge&&vier===(k==='b4'),false,()=>neemWagen(k)):!vrij_?kn(n,eis,false,true,()=>{}):kn(n,U.punten<w.prijs?w.prijs+' POINTS':'BUY FOR '+w.prijs,false,U.punten<w.prijs,koop(w.prijs,()=>{U[k]=true;neemWagen(k);})));
+  const p_=WAARDE.b3.ankerprijs,h=U.anker||proef;if(U.b3||U.b4||proef)L.push(kn('GROUND ANCHOR',h?lierklus()?'COMES ALONG':'STAYS HERE THIS TIME':U.punten<p_?p_+' POINTS':'BUY FOR '+p_,!!h&&berge&&lierklus(),!h&&U.punten<p_||!!h,koop(h?0:p_,()=>{U.anker=true;neemWagen(vier||!U.b3?'b4':'b3');bewaar();})));
+  return L;}
 const vrijK=()=>U.kraan||proef;
-let proefB=false,proefK=null,onderweg=false,weg_=false; // proefK: vaste wagen voor de testrijder; onderweg: teruggekeerd naar het depot, de klus ligt er nog; weg_: al vertrokken
+let proefB=false,proef4=false,proefK=null,onderweg=false,weg_=false; // proefK: vaste wagen voor de testrijder; onderweg: teruggekeerd naar het depot, de klus ligt er nog; weg_: al vertrokken
 const welkeWagen=()=>proefK===null?U.wagen==='kraan'&&vrijK():proefK;
-function neemWagen(w){U.wagen=w;if(!proef)bewaar();const v_=[kraan,berge,anker].join();if(v_===[welkeWagen(),w==='b3',w==='b3'&&(U.anker||proef)&&lierklus()].join())return;kiesWagen();if(R&&R.B&&!R.weg)R.B.x=blitzX();Object.assign(Kr,{hoek:21,L:ARM,steun:0,stempel:0,vast:true});ruis(.35,900,.4);lakTekenen();}
+function neemWagen(w){U.wagen=w;if(!proef)bewaar();const v_=[kraan,berge,vier,!!anker].join(),b_=w==='b3'||w==='b4';if(v_===[welkeWagen(),b_,w==='b4',!!(b_&&(U.anker||proef)&&lierklus())].join())return;kiesWagen();if(R&&R.B&&!R.weg)R.B.x=blitzX();if(R&&R.B)MOT=(OPDRACHT.bak?37:47)-(berge?8:0);Object.assign(Kr,{hoek:21,L:ARM,steun:0,stempel:0,vast:true});ruis(.35,900,.4);lakTekenen();}
 // maakt het volgende stuk weg en zet je klaar bij het depot aan het begin
 function stukKlaar(){if(!proef)klus=U.volg;vers=false;klaarzetten();vers=true;kraaien();nieuw();cam.d=0;cam.x=F.x-90-VW/2;cam.y=hoog(F.x-90)-150;}
 let gaT=0;
@@ -1950,16 +2070,16 @@ function testrit(tot){klus=0;proefK=false;const log=[],af=(n,ok=true)=>{log.push
  if(af('lieren',lieren(120,opVast)&&opVast()))return uit();druk('KeyX');if(af('achteruit',achteruit(1.5)))return uit();if(af('koppelen',druk('KeyE')))return uit();
  const D=F.x-W.x;if(tot==='helling'){naar(WP-1700+D,4);return uit();}naar(WP+D,4.5);loop(10,()=>stand!=='rij');af('werkplaats',stand==='klaar');return uit();}
 // kraan zelf bedienen voor de test: haak boven x, daarna zakken of tillen
-const armNaar=(x,hoogte=0,max=40)=>{const r=loop(max,()=>Math.abs(tip()[0]-x)<.7&&Math.abs(Kr.hv)<.4,()=>{const d=x-tip()[0],w=cl(d*.5,-5,5);in_.gas=w-Kr.hv>.25?1:0;in_.rem=w-Kr.hv<-.25?1:0;in_.op=hoogte&&haakNu()[1]+MOT>W.y-hoogte?1:0;});los();loop(25,()=>Math.abs(Kr.zw)<.02&&Math.abs(Kr.zv)<.05);return r;};
+const armNaar=(x,hoogte=0,max=40)=>{if(rijK()){const r=loop(max,()=>Math.abs(tip()[0]-x)<1&&Math.abs(F.v)<.02,()=>{const d=(x-tip()[0])/PM,r_=Math.abs(d)<=F.v*F.v/(2*kw().trek[hard?1:0])+.015;in_.gas=d>0&&!r_?1:0;in_.rem=d<0&&!r_?1:0;});los();loop(25,()=>Math.abs(Kr.zw)<.02&&Math.abs(Kr.zv)<.05);return r;}const r=loop(max,()=>Math.abs(tip()[0]-x)<.7&&Math.abs(Kr.hv)<.4,()=>{const d=x-tip()[0],w=cl(d*.5,-5,5);in_.gas=w-Kr.hv>.25?1:0;in_.rem=w-Kr.hv<-.25?1:0;in_.op=hoogte&&haakNu()[1]+MOT>W.y-hoogte?1:0;});los();loop(25,()=>Math.abs(Kr.zw)<.02&&Math.abs(Kr.zv)<.05);return r;};
 const haakTot=(w,af,max=25)=>{const r=loop(max,af,()=>{in_[w]=1;});los();loop(.5,()=>false);return r;};
-function testrit2(tot,o={}){const log=[],af=(n,ok=true)=>{log.push(n+': '+(ok?'ok':'MIS')+' t='+Math.round(t)+' schade='+kom(schade)+' stoot='+R.stoot);return !ok||tot===n||stand!=='rij';},uit=()=>{proefB=false;return {stand,t:Math.round(t),stoot:R&&R.stoot,schade:+schade.toFixed(1),log};};klus=o.bak?7:1;proefK=!o.b3;proefB=o.b3?1:false;const hg=o.b3?56:66;begin();test=!reisT;
- if(o.b3){if(af('ernaast',naar(b3Plek()+(o.mis||0),3)&&bijB3()))return uit();}else{if(af('rijden',naar(W.x+W_VOOR-F_ACHTER+3*PM)))return uit();if(af('achteruit',achteruit(.7)))return uit();}if(af('opzetten',druk('KeyE')&&Kr.stempel===1))return uit();if(o.bak&&af('plaat eraf',druk('KeyE')&&!R.dicht))return uit();
+function testrit2(tot,o={}){const log=[],af=(n,ok=true)=>{log.push(n+': '+(ok?'ok':'MIS')+' t='+Math.round(t)+' schade='+kom(schade)+' stoot='+R.stoot);return !ok||tot===n||stand!=='rij';},uit=()=>{proefB=false;return {stand,t:Math.round(t),stoot:R&&R.stoot,schade:+schade.toFixed(1),log};};klus=o.bak?7:1;proefK=!o.b3;proefB=o.b3?1:false;const hg=o.b3?41:66,top=h=>()=>o.b3?Kr.hl<=kw().min+.1:haakNu()[1]<W.y-h;begin();test=!reisT;
+ if(o.b3||o.bak){if(af('ernaast',naar(b3Plek()+(o.mis||0),3)&&bijB3()))return uit();}else{if(af('rijden',naar(W.x+W_VOOR-F_ACHTER+3*PM)))return uit();if(af('achteruit',achteruit(.7)))return uit();}if(af('opzetten',druk('KeyE')&&Kr.stempel===1))return uit();hard=!!o.hard;if(o.bak&&af('plaat eraf',druk('KeyE')&&!R.dicht))return uit();
  armNaar(motX());haakTot('neer',()=>!!pakbaar());if(af('oud vast',druk('KeyE')&&!!R.last))return uit();
- haakTot('op',()=>haakNu()[1]+MOT<W.y-52);if(af('oud eruit'))return uit();armNaar(R.B.x+PLEK[0]);haakTot('neer',()=>R.rust);if(af('oud op Blitz',druk('KeyE')&&R.M[0].plek==='bak'))return uit();
- haakTot('op',()=>haakNu()[1]<W.y-95);armNaar(plekM(R.M[1])[0]);haakTot('neer',()=>!!pakbaar());if(af('nieuw vast',druk('KeyE')&&!!R.last))return uit();
- haakTot('op',()=>haakNu()[1]+MOT<W.y-hg);if(af('nieuw omhoog'))return uit();armNaar(motX(),hg-2);haakTot('neer',()=>R.rust);if(af('nieuw erin',druk('KeyE')&&R.vast))return uit();
- haakTot('op',()=>haakNu()[1]<W.y-85);if(af('inpakken',druk('KeyX')&&R.loopt))return uit();if(tot==='volgen'){naar(W.x+1500,5);return uit();}
- naar(WP+260,5);loop(30,()=>stand!=='rij');af('werkplaats',stand==='klaar');return uit();}
+ haakTot('op',o.b3?top():()=>haakNu()[1]+MOT<W.y-52);log.push('vrij '+kom(W.y-haakNu()[1]-MOT)+' px');if(af('oud eruit'))return uit();armNaar(R.B.x+KANTR()*PLEK[0]);haakTot('neer',()=>R.rust);if(af('oud op Blitz',druk('KeyE')&&R.M[0].plek==='bak'))return uit();
+ haakTot('op',top(95));armNaar(plekM(R.M[1])[0]);haakTot('neer',()=>!!pakbaar());if(af('nieuw vast',druk('KeyE')&&!!R.last))return uit();
+ haakTot('op',o.b3?top():()=>haakNu()[1]+MOT<W.y-hg);if(af('nieuw omhoog'))return uit();armNaar(motX(),hg-2);haakTot('neer',()=>R.rust);if(af('nieuw erin',druk('KeyE')&&R.vast))return uit();
+ haakTot('op',top(85));if(af('inpakken',druk('KeyX')&&R.loopt))return uit();if(tot==='volgen'){naar(W.x+1500,5);return uit();}
+ if(af('koepel',loop(25,()=>W.koe<=0)))return uit();loop(3.5,()=>false);if(af('naar het front',R.gebracht))return uit();if(tot==='uit beeld'){loop(40,()=>R.uit);af('uit beeld',R.uit);return uit();}naar(WP+170,5);loop(30,()=>stand!=='rij');af('werkplaats',stand==='klaar');return uit();}
 function testrit3(tot,ruk){const log=[],af=(n,ok=true)=>{log.push(n+': '+(ok?'ok':'MIS')+' t='+Math.round(t)+' schade='+kom(schade)+' stoot='+R.stoot);return !ok||tot===n||stand!=='rij';},uit=()=>({stand,t:Math.round(t),stoot:R&&R.stoot,schade:+schade.toFixed(1),log});klus=2;proefK=true;begin();test=!reisT;
  const kalm=()=>Math.abs(Kr.zw)<.02&&Math.abs(Kr.zv)<.05,tikken=(w,af_,max=40)=>{let i=0;const r=loop(max,af_,()=>{i++;in_[w]=i%60<24?1:0;});los();loop(.4,()=>false);return r;};
  if(af('rijden',naar(kplek())))return uit();if(af('opzetten',druk('KeyE')&&Kr.stempel===1))return uit();
@@ -1996,12 +2116,19 @@ function testritB(k,tot,o={}){klus=k;proefK=false;proefB=o.zonder?1:2;maxT=0;con
 if(af('kabel',druk('Digit2')&&!!K))return uit();hard=!!o.hard;if(af('halverwege',lieren(90,()=>W.x>OPDRACHT.wrak+90)&&!!K))return uit();
  if(k){const x=W.x;loop(3,()=>false);log.push('terug '+kom((x-W.x)/PM)+' m');const b=acties().find(a=>a.k==='KeyB');if(b){b.f();loop(1.8,()=>false);}const y=W.x;loop(5,()=>false);if(af('balken houden',Math.abs(W.x-y)<1))return uit();}
  if(af('vast',lieren(150,opVast)&&opVast()))return uit();druk('KeyX');if(af('achteruit',achteruit(1.5)))return uit();if(af('koppelen',druk('KeyE')&&!!sleep))return uit();const D=F.x-W.x;naar(WP+D,4.5);loop(10,()=>stand!=='rij');af('werkplaats',stand==='klaar');return uit();}
-function testreis(n){const log=[];reisT=true;for(let i=0;i<n;i++){if(stand==='start'||stand==='klaar'||stand==='mis')verder();const k=vers?klus:U.volg,m=OPDRACHTEN[k];if(m.kraan&&!U.kraan&&(m.kanon||!U.b3)){if(U.punten<WAARDE.punten.kraan){log.push('KLEM');break;}U.punten-=WAARDE.punten.kraan;U.kraan=true;}const r=[testrit,testrit2,testrit3,testrit4,testrit5,testrit6,testrit7,()=>testrit2(undefined,{bak:true})][k]();log.push([U.depot,m.naam,r.stand,r.t,U.punten,U.stap]);if(r.stand!=='klaar'){log.push(r.log);break;}}reisT=false;proefK=null;return log;}
-window.__spel={testrit2b:testrit2,b3armS,bakS,Kr,b3Plek,zij,tip,herplant:()=>{const n=sfeer;zetSfeer(n);plant();nieuw();},LND:()=>LND,land:(s_,w,sn,hb)=>{LND={s:s_,w,sn:sn||0,hb:hb===undefined?.7:hb};},WAL:()=>WAL,LAND,POS:()=>POS,depot:(a,b)=>{DVAST=a===undefined?null:[a,b];},DSTUK,STREEK,WEGS,LOS,spar,hutS,kerkS,molenS,wrakVerf,GB:()=>GB,actie1:k=>{const a=acties().find(q=>q.k===k);if(a)a.f();return !!a;},gtik:n=>{for(let i=0;i<n*120;i++)tik(1/120);},ploegTik,kanonS,vuurK,vluchtPauze,bromT,rupsP,rupsLijn,RT,keukenS,lasS,snijplaatS,ankB,astand,slee,testritB,proefB:x=>{proefB=x;},AN:()=>AN,berge:()=>berge,b3S,ankerwagenS,b3kraanS,ankerPlek,eenheid,camoMaak,camoAuto,schilder,tegenNaam,deksel,testrit7,pz3S,rupsRest,rupsOp,geveerd,stelsel,famoB,VEER,kubelS,schwimS,actie:dt=>front(dt),fl,flakX,vliegS,verkeer,tegen:()=>tegen,vlucht:()=>vlucht,vluchtNu:()=>{vluchtT=0;},verkeerT:x=>{verkeerT=x;},inslagen:()=>inslag,testreis,testrit6,flakS,aanhS,mislukt,echt:()=>{proefK=null;},ga,verder,stukKlaar,volgende,neemWagen,WS,klusN:()=>klus,kraanN:()=>kraan,testrit4,testrit5,haalbaar,laad,maakWeg,OPDRACHTEN,zaad:z=>{zaadVast=z;},OP:()=>OPDRACHT,HRUW:()=>[H,RUW],stellingS,walS,kaartDicht,kijkW:()=>OPDRACHT.wrak,dal,hoogW,TOP,testrit3,kplek,kvloer,kgrond,actiesN:()=>acties().map(a=>a.n),meld:()=>$('meld').textContent,kraterS,kanonS,voorwagenS,kleedS,t34S,mensS,HOUDING,sfeer:n=>zetSfeer(n),LEN_:()=>[LEN,WP],kijkNaar:x=>{cam.x=x;cam.y=hoog(x+VW/2)-196;teken();},boom,huis,ruine,struik,put,kar,vlecht,wrakS,werkplaats,hooi,DECOR:()=>DECOR,vies:(f,w,b)=>{if(f!==undefined)viesF=f;if(w!==undefined)W.vies=w;if(b!==undefined&&R)R.B.vies=b;return [viesF,W.vies,R&&R.B.vies];},viesTijd:n=>{const t0=performance.now();for(let i=0;i<24;i++)vies('famo_'+lak+(kraan?'K':'')+i,'famo',i,n,()=>famoS(i));return (performance.now()-t0)/24;},vakken:()=>vakken(),MB,MHO,MOT,cam,testrit2,armNaar,haakTot,tip,haakNu,motX,pakbaar,neerzet,R:()=>R,klus:i=>{klus=i;},t:()=>t,werkN:()=>werk.length,rook:()=>rook.length,puf,testrit,kraan:w=>{kraan=w;},kraanS,haakS,steunS,stempelS,Kr,tuigS,top_,AX,AY,KDX,KDY,werkplaatsIn,kies,loon,U:()=>U,spoor:()=>spoor(F,FT),SP:()=>SP,KAP:()=>KAP,ruw,vuil:()=>vuil.length,LAK,lak:v=>{lak=v;},famoS,wielS,panzerS,blitzS,motorS,bakS,BVLOER,FO,FG,F_WIEL,beeld:()=>{camera(1/60);teken();hud();},tik:()=>tik(STAP),naar,achteruit,lieren,druk,loop,los,begin,WAARDE,in_,kaartDicht,zeg,stand:()=>stand,F:()=>F,W:()=>W,K:()=>K,sleep:()=>sleep,gat,houvast,pzWeer,kabelL:()=>kabelL,breuk:()=>breuk,schade:()=>schade,reden:()=>redenMis,doel,hard:v=>{hard=v;},acties:()=>acties().map(a=>a.n),pauze:v=>{pauze=v;},modEind,WP:()=>WP,LEN:()=>LEN,opVast,PM,camNu:()=>{for(let i=0;i<90;i++)camera(.05);},flits:()=>{flits=.2;flitsX=VW*.6|0;}};
+function testritL(tot,o={}){klus=2;proefK=false;proefB=o.b3?o.zonder?1:2:false;maxT=0;const log=[],af=(n,ok=true)=>{log.push(n+': '+(ok?'ok':'MIS')+' t='+Math.round(t)+' W='+Math.round(W.x-OPDRACHT.wrak)+' T='+(K?kom(K.T):'-')+' max='+kom(maxT)+' schade='+kom(schade)+' stoot='+R.stoot+' breuk='+breuk);return !ok||tot===n||stand!=='rij';},uit=()=>{proefB=false;return {stand,t:Math.round(t),snel:OPDRACHT.snel,traag:OPDRACHT.traag,breuk,schade:+schade.toFixed(1),log};};begin();test=!reisT;const bv=()=>boven()&&wStil();
+ if(af('rijden',naar(W.x+(o.modder?20:-300))))return uit();if(o.zonder){af('knoppen: '+acties().map(a=>a.n)+' | '+doel());return uit();}if(af('verkennen',druk('KeyE')&&gezien))return uit();kaartDicht();if(o.modder){naar(F.x+40);loop(8,()=>false,()=>{in_.gas=1;});los();loop(3,stil);log.push(doel()+' | '+acties().map(a=>a.n));druk('KeyB');}if(af('opstellen',naar(o.b3?ankerPlek()+ALEN-F_ACHTER+8:OPDRACHT.wrak+190-F_ACHTER+(o.ver||5)*PM)&&voorbij))return uit();
+ if(o.b3){if(af('omdraaien',druk('KeyE')&&!AN.mee))return uit();if(af('erlangs',loop(60,()=>neusT()>14,()=>{in_.rem=F.v>-1.6?1:0;})))return uit();los();loop(4,stil);if(af('haken',druk('KeyE')&&AN.aan))return uit();if(af('ingraven',loop(40,()=>AN.neer>=1,()=>{in_.rem=1;})))return uit();los();loop(4,stil);}
+ if(!o.kaal&&af('balken',druk('KeyB')&&R.rand))return uit();if(!o.b3&&!o.los&&af('vastzetten',druk('KeyG')&&F.graaf))return uit();if(af('kabel',druk(o.b3?'Digit2':'Digit1')&&!!K))return uit();hard=!!o.hard;
+ if(af('halverwege',lieren(60,()=>W.x>OPDRACHT.wrak+18)&&!!K))return uit();if(!o.door){const x=W.x;loop(2,()=>false);log.push('terug '+kom((x-W.x)/PM)+' m');const b=acties().find(a=>a.k==='KeyB');if(b){b.f();loop(1.8,()=>false);const y=W.x;loop(4,()=>false);if(af('balken houden',Math.abs(W.x-y)<1))return uit();}}
+ if(af('boven',lieren(90,()=>boven())&&(loop(3,bv),bv())))return uit();if(af('op voorwagen',druk('KeyE')&&R.op))return uit();if(F.graaf)druk('KeyG');naar(F.x+20);if(af('achteruit',voorbij&&achteruit(.6)))return uit();if(af('koppelen',druk('KeyE')&&!!sleep))return uit();
+ const D=F.x-W.x;if(tot==='slepen'){naar(W.x+900+D,4);return uit();}naar(WP+D,3.9);loop(10,()=>stand!=='rij');af('werkplaats',stand==='klaar');return uit();}
+function testreis(n){const log=[];reisT=true;for(let i=0;i<n;i++){if(stand==='start'||stand==='klaar'||stand==='mis')verder();const k=vers?klus:U.volg,m=OPDRACHTEN[k];if(m.kraan&&!m.kanon&&!U.kraan&&!U.b3&&!U.b4){if(U.punten<WAARDE.punten.kraan){log.push('KLEM');break;}U.punten-=WAARDE.punten.kraan;U.kraan=true;}const r=[testrit,testrit2,U.kraan?testrit3:testritL,testrit4,testrit5,testrit6,testrit7,()=>testrit2(undefined,{bak:true})][k]();log.push([U.depot,m.naam,r.stand,r.t,U.punten,U.stap]);if(r.stand!=='klaar'){log.push(r.log);break;}}reisT=false;proefK=null;return log;}
+window.__spel={proef4:x=>{proef4=x;},vier:()=>vier,b4S,b4armS,neemWagen,tegenN:()=>tegen.map(q=>[q.s,q.x,q.v]),verkeer,panzerS,kpN,testritL,doelN:()=>doel(),testrit2b:testrit2,b3armS,bakS,Kr,b3Plek,zij,tip,herplant:()=>{const n=sfeer;zetSfeer(n);plant();nieuw();},LND:()=>LND,land:(s_,w,sn,hb)=>{LND={s:s_,w,sn:sn||0,hb:hb===undefined?.7:hb};},WAL:()=>WAL,LAND,POS:()=>POS,depot:(a,b)=>{DVAST=a===undefined?null:[a,b];},DSTUK,STREEK,WEGS,LOS,spar,hutS,kerkS,molenS,wrakVerf,GB:()=>GB,actie1:k=>{const a=acties().find(q=>q.k===k);if(a)a.f();return !!a;},gtik:n=>{for(let i=0;i<n*120;i++)tik(1/120);},ploegTik,kanonS,vuurK,vluchtPauze,bromT,rupsP,rupsLijn,RT,keukenS,lasS,snijplaatS,ankB,astand,slee,testritB,proefB:x=>{proefB=x;},AN:()=>AN,berge:()=>berge,b3S,ankerwagenS,b3kraanS,ankerPlek,eenheid,camoMaak,camoAuto,schilder,tegenNaam,deksel,testrit7,pz3S,rupsRest,rupsOp,geveerd,stelsel,famoB,VEER,kubelS,schwimS,actie:dt=>front(dt),fl,flakX,vliegS,verkeer,tegen:()=>tegen,vlucht:()=>vlucht,vluchtNu:()=>{vluchtT=0;},verkeerT:x=>{verkeerT=x;},inslagen:()=>inslag,testreis,testrit6,flakS,aanhS,mislukt,echt:()=>{proefK=null;},ga,verder,stukKlaar,volgende,neemWagen,WS,klusN:()=>klus,kraanN:()=>kraan,testrit4,testrit5,haalbaar,laad,maakWeg,OPDRACHTEN,zaad:z=>{zaadVast=z;},OP:()=>OPDRACHT,HRUW:()=>[H,RUW],stellingS,walS,kaartDicht,kijkW:()=>OPDRACHT.wrak,dal,hoogW,TOP,testrit3,kplek,kvloer,kgrond,actiesN:()=>acties().map(a=>a.n),meld:()=>$('meld').textContent,kraterS,kanonS,voorwagenS,kleedS,t34S,mensS,HOUDING,sfeer:n=>zetSfeer(n),LEN_:()=>[LEN,WP],kijkNaar:x=>{cam.x=x;cam.y=hoog(x+VW/2)-196;teken();},boom,huis,ruine,struik,put,kar,vlecht,wrakS,werkplaats,hooi,DECOR:()=>DECOR,vies:(f,w,b)=>{if(f!==undefined)viesF=f;if(w!==undefined)W.vies=w;if(b!==undefined&&R)R.B.vies=b;return [viesF,W.vies,R&&R.B.vies];},viesTijd:n=>{const t0=performance.now();for(let i=0;i<24;i++)vies('famo_'+lak+(kraan?'K':'')+i,'famo',i,n,()=>famoS(i));return (performance.now()-t0)/24;},vakken:()=>vakken(),MB,MHO,MOT,cam,testrit2,armNaar,haakTot,tip,haakNu,motX,pakbaar,neerzet,R:()=>R,klus:i=>{klus=i;},t:()=>t,werkN:()=>werk.length,rook:()=>rook.length,puf,testrit,kraan:w=>{kraan=w;},kraanS,haakS,steunS,stempelS,Kr,tuigS,top_,AX,AY,KDX,KDY,werkplaatsIn,kies,loon,U:()=>U,spoor:()=>spoor(F,FT),SP:()=>SP,KAP:()=>KAP,ruw,vuil:()=>vuil.length,LAK,lak:v=>{lak=v;},famoS,wielS,panzerS,blitzS,motorS,bakS,BVLOER,FO,FG,F_WIEL,beeld:()=>{camera(1/60);teken();hud();},tik:()=>tik(STAP),naar,achteruit,lieren,druk,loop,los,begin,WAARDE,in_,kaartDicht,zeg,stand:()=>stand,F:()=>F,W:()=>W,K:()=>K,sleep:()=>sleep,gat,houvast,pzWeer,kabelL:()=>kabelL,breuk:()=>breuk,schade:()=>schade,reden:()=>redenMis,doel,hard:v=>{hard=v;},acties:()=>acties().map(a=>a.n),pauze:v=>{pauze=v;},modEind,WP:()=>WP,LEN:()=>LEN,opVast,PM,camNu:()=>{for(let i=0;i<90;i++)camera(.05);},flits:()=>{flits=.2;flitsX=VW*.6|0;}};
 
 const proef=/[?&](track|engine|gearbox|gun|ditch|front|ammo|mud)/.test(location.search); // ?engine: de reparatie-opdracht proberen zonder kraanwagen te kopen, er wordt niets opgeslagen
 let klus=proef?/[?&]gearbox/.test(location.search)?7:/[?&]mud/.test(location.search)?0:/[?&]track/.test(location.search)?6:/[?&]gun/.test(location.search)?2:/[?&]ditch/.test(location.search)?3:/[?&]front/.test(location.search)?4:/[?&]ammo/.test(location.search)?5:1:0;if(!(U.punten>=0))U.punten=0;if(!U.dz)U.dz=1+Math.random()*1e8|0;depN=U.depot;
-if(!proef&&(!OPDRACHTEN[U.volg]||!kanKlus(U.volg))){klus=-1;U.volg=volgende();}if(!proef)klus=U.volg;else U.wagen=/[?&]b3/.test(location.search)&&!(OPDRACHT_K=>OPDRACHT_K.kraan&&OPDRACHT_K.kanon)(OPDRACHTEN[klus])?'b3':OPDRACHTEN[klus].kraan?'kraan':'lier';
+if(!proef&&(!OPDRACHTEN[U.volg]||!kanKlus(U.volg))){klus=-1;U.volg=volgende();}if(!proef)klus=U.volg;else U.wagen=/[?&]b4/.test(location.search)?'b4':/[?&]b3/.test(location.search)?'b3':OPDRACHTEN[klus].kraan&&!/[?&]winch/.test(location.search)?'kraan':'lier';
 OPDRACHT=OPDRACHTEN[klus];kiesWagen();stal=U.geborgen===undefined?(U.klaar?1:0):U.geborgen;$('verhaal').replaceChildren(...'Ukraine, March 1944. The thaw.\nOne long road, from depot to depot. Whatever is stuck along the way is yours to bring in.'.split('\n').flatMap(q=>[document.createTextNode(q),document.createElement('br')]));
 if(LAK[U.lak])lak=U.lak;
 kiesLand();maakWeg(OPDRACHT);wrakVerf(OPDRACHT);vers=true;plant();zetSfeer(weerNu());ritten++;nieuw();cam.x=F.x-90-VW/2;cam.y=hoog(F.x-90)-170;requestAnimationFrame(lus);
