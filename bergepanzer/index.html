@@ -1454,7 +1454,7 @@ function vies(naam,soort,f,n,maker){const c=maak(naam,maker),st=Math.round(cl(n|
 let viesF=U.vuil||0; // de FAMO blijft vies tot je hem wast
 // modder maakt snel vies, doorslaande rupsen nog sneller; nat gras en natte weg een beetje
 function vuiler(n,ond,v,dt){const s_=Math.abs(v)*PM/200*dt,[k,max]=ond===MOD?[.16,1]:ond===GRAS_?[.014,.45]:[.006,.3];return n<max?Math.min(max,n+s_*k):n;}
-function vuilTik(dt){viesF=vuiler(viesF,aandeel(F,FT)>.3?MOD:ruw(F.x),Math.max(Math.abs(F.v),Math.abs(F.band)),dt);W.vies=vuiler(W.vies,ruw(W.x),W.v,dt);if(R&&R.B)R.B.vies=vuiler(R.B.vies,ruw(R.B.x),R.B.v,dt);}
+function vuilTik(dt){if(vier)antTik(dt);viesF=vuiler(viesF,aandeel(F,FT)>.3?MOD:ruw(F.x),Math.max(Math.abs(F.v),Math.abs(F.band)),dt);W.vies=vuiler(W.vies,ruw(W.x),W.v,dt);if(R&&R.B)R.B.vies=vuiler(R.B.vies,ruw(R.B.x),R.B.v,dt);}
 /* Panzer III Ausf. M, maten van het zijaanzicht van de gebruiker (nr. 525), verf en zijplaten van nr. 422. 1 plaatpixel = 0,302 spelpixel (5,56 m romp).
    Net als bij de Panzer IV staat de toren naar achteren voor het slepen. De zijplaten zijn eraf voor het werk aan de rups, op één na. */
 const P3K=.302,P3B=148,P3H=66,P3O=80,P3G=61,ty_=q=>P3G-(191-q)*P3K,h3=a=>a.map(([u,q])=>[P3O+(274-u)*P3K,ty_(q)]),t3=a=>a.map(([u,q])=>[P3O+4+(u-266)*P3K,ty_(q)]);
@@ -1581,7 +1581,7 @@ function b4S(f,D){const KB=LAK[lak].basis,KV=LAK[lak].vlek,s=delen(Sprite(PW+32,
  return g_;}
 /* De kraan van de IV, u = 0 (ingepakt langs de balk) tot 12 (klaar). De mannen halen de buizen van de zijkant: eerst de mast in twee stukken, dan de schoren, dan de arm, de ketting en het blok. */
 const B4X=78,B4H=112;function b4armS(u){const s=Sprite(130,B4H),o={ramps:[LAK[lak].basis],R:1.6,amb:.46,sep:1},G_=B4H-4,P=(x,h)=>[B4X+x,G_-h],st=(a,b,w,q)=>streep(s.layer({...o,...q}),[P(...a),P(...b)],w),blok=(x,h,b,l,q)=>vak(s,{ramps:[STAAL],R:1.4,amb:.5,sep:1,...q},[P(x-b,h+l),P(x+b,h+l),P(x+b,h-l),P(x-b,h-l)]);
- st([-58.5,40],[-58.5,84],1,{ramps:[STAAL],sep:0});blok(-58.5,41,1.3,3);                                                // antenne
+blok(-58.5,41,1.3,3);                                                // antenne
  if(u<8){st([-49,42.2],[17,42.2],1.7,{amb:.4});blok(18,42.4,1.8,1.6);}if(u<5)st([-34,44.6],[u<3?19:-6,44.6],1.7,{amb:.5}); // buizen langs de balk
  if(u>=7){st([1,79],[9,40],1.5,{amb:.34});st([1,80],[29.5,40.5],1.8);blok(29.5,40.5,1.8,1.6);}                             // schoren
  if(u>=3)st([0,38],[0,u<5?62:88],2.5);if(u>=3)blok(0,43,2,1.3,{ramps:[LAK[lak].basis]});if(u>=5){blok(0,79,2.4,2);blok(0,62,1.9,1,{ramps:[LAK[lak].basis]});}
@@ -1598,7 +1598,10 @@ const B3AW=150,B3AH=134;function b3armS(u){const s=Sprite(B3AW,B3AH),o={ramps:[L
 const b3arm=()=>{const u=Math.round(Kr.steun*12);if(vier)return maak('b4arm'+lak+u,()=>b4armS(u));return maak('b3arm'+lak+u,()=>b3armS(u));};
 // de handketting: een lus naast het takelblok, die meeloopt als er gehesen wordt
 function handKet(cx,cy){const [x,y]=tip(),n=44,f=Math.round((Kr.ph||0)*2.2);for(let i=0;i<n;i++){const u=i/n;g.fillStyle=css(STAAL[(i+f)&1?6:3]);g.fillRect(Math.round(x+3+u*4)-cx,Math.round(y+i)-cy,1,1);g.fillStyle=css(STAAL[(i-f)&1?5:2]);g.fillRect(Math.round(x+3+u*8)-cx,Math.round(y+i)-cy,1,1);}}
-function tekenB4(f,cx,cy){const o=tril(F),op=Kr.stempel>0,t_=op&&!Kr.vast&&Math.abs(Kr.lv)>1,w_=op&&bezig&&bezig.per,[mx,my]=punt(o,op?w_?14+Math.sin(ktik/90)*8:19:10,op?37:23);toonMens(t_?'takel':w_?'werk':op?'steun':'rust',t_?(Kr.ph||0)*.9:w_?ktik/12:ktik/170,'monteur',mx,my,op?-1:1,cx,cy);if(w_)toonMens('werk',ktik/13+3,'monteur',punt(o,-8,37)[0],punt(o,-8,37)[1],1,cx,cy);plaat(b3B(f),o,PO,PG,cx,cy);plaat(b3arm(),o,B4X-BA(),B4H-4,cx,cy);if(op&&!Kr.vast)handKet(cx,cy-Math.round(zij()));}
+function antS(k){const s=Sprite(52,60),q=[];for(let i=0;i<=11;i++){const u=i/11;q.push([26+k*u*u,56-44*u+Math.abs(k)*.12*u*u]);}streep(s.layer({ramps:[STAAL],R:1.4,amb:.5}),q,1);return s.render();}
+// top: uitwijking van de punt in px, spring: snelheid daarvan; ruim 1 keer per seconde heen en weer, in een paar slagen uitgedempt
+function antTik(dt){const o=tril(F);if(F.antH===undefined){F.antH=o.h;F.antV=F.v;F.top=F.spring=0;}const dv=F.v-F.antV,dh=o.h-F.antH;F.antH=o.h;F.antV=F.v;F.spring-=dv*PM*3.6+dh*85*22;F.spring+=(-64*F.top-1.4*F.spring)*dt;F.top+=F.spring*dt;if(Math.abs(F.top)>18){F.top=cl(F.top,-18,18);F.spring*=.5;}}
+function tekenB4(f,cx,cy){const o=tril(F),op=Kr.stempel>0,t_=op&&!Kr.vast&&Math.abs(Kr.lv)>1,w_=op&&bezig&&bezig.per,[mx,my]=punt(o,op?w_?14+Math.sin(ktik/90)*8:19:10,op?37:23);toonMens(t_?'takel':w_?'werk':op?'steun':'rust',t_?(Kr.ph||0)*.9:w_?ktik/12:ktik/170,'monteur',mx,my,op?-1:1,cx,cy);if(w_)toonMens('werk',ktik/13+3,'monteur',punt(o,-8,37)[0],punt(o,-8,37)[1],1,cx,cy);plaat(b3B(f),o,PO,PG,cx,cy);{const k=Math.round(F.top||0);plaat(maak('ant'+k,()=>antS(k)),o,76.5,96,cx,cy);}plaat(b3arm(),o,B4X-BA(),B4H-4,cx,cy);if(op&&!Kr.vast)handKet(cx,cy-Math.round(zij()));}
 function tekenB3(f,cx,cy){if(vier)return tekenB4(f,cx,cy);const o=tril(F),op=Kr.stempel>0,[mx,my]=punt(o,6,33);if(op)plaat(b3arm(),o,75-BA(),B3AH-6,cx,cy);else plaat(maak('b3kraan'+lak,b3kraanS),o,P3O,B3KG,cx,cy);if(op){const t_=!Kr.vast&&Math.abs(Kr.lv)>1,w_=bezig&&bezig.per;toonMens(t_?'takel':w_?'werk':'steun',t_?(Kr.ph||0)*.9:w_?ktik/12:ktik/170,'monteur',mx+8,my,-1,cx,cy);if(!Kr.vast)handKet(cx,cy-Math.round(zij()));}else toonMens(Math.abs(F.v)>.4||K?'zij':'rust',ktik/170,'monteur',mx,my,1,cx,cy);plaat(b3B(f),o,P3O,P3G,cx,cy);}
 /* Grondanker Sd.Ah. 40, naar de foto's: vakwerk met kabelrol, breed sikkelvormig blad en twee wielen. De kop zit op (AKX, AKG-hoogte).
    Stand i: 0 = achter de wagen, 1 tot 8 = de wielen klappen naar achteren, 9 tot 24 = het blad gaat de grond in. Alles onder de grond valt weg. */
