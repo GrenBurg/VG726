@@ -690,13 +690,13 @@ if(U.reis<4){U.reis=4;if(U.stap>=8)U.volg=8;} // de dieplader komt achteraan: wi
 const bod=()=>{const b=!proef&&(proefK===null||reisT)&&!streekUrl&&!wegsUrl&&U.kies&&U.kies[U.kz];return b&&b.k===klus?b:null;};
 // rekent een weg uit om de lengte te weten en zet daarna alles terug: je staat zelf nog op de vorige weg
 function meetWeg(k,z){const o=OPDRACHTEN[k],oud={...o},T=[LEN,WP,H,RUW,SP,KAP,VUIL,KN,BR,WAL];maakWeg(o,z);const m=Math.round((WP-WS)/PM/10)*10;for(const n of Object.keys(o))delete o[n];Object.assign(o,oud);[LEN,WP,H,RUW,SP,KAP,VUIL,KN,BR,WAL]=T;return m;}
-function nieuwBod(){const oud=LND,klaar_=ORDE.slice(0,U.stap),ks=U.stap<ORDE.length?[ORDE[U.stap]]:[],L=klaar_.filter(k=>k!==klus);while(ks.length<3&&L.length)ks.push(L.splice(Math.random()*L.length|0,1)[0]);
+function nieuwBod(){const oud=LND,klaar_=ORDE.slice(0,U.stap),ks=U.stap<ORDE.length?[ORDE[U.stap]]:[],L=klaar_.filter(k=>k!==klus&&!OPDRACHTEN[k].fk);while(ks.length<3&&L.length)ks.push(L.splice(Math.random()*L.length|0,1)[0]);
  U.kies=ks.map(k=>{kiesLand();const z=Math.random()*1e9|0;return {k,z,l:LND,w:WEER[Math.random()*4|0],m:meetWeg(k,z),p:klaar_.includes(k)?25*(1+(Math.random()*3|0)):0};});luchtKeus();vijandKeus();LND=oud;U.kz=Math.max(0,U.kies.findIndex(b=>kanKlus(b.k)));U.volg=U.kies[U.kz].k;}
 // nadat het 2 cm kanon binnen is: een van de bekende klussen heeft geen luchtdekking, soms twee. Nooit de volgende stap van het verhaal, en niet waar al luchtafweer staat
 function luchtKeus(){if(!U.best11)return;const L=U.kies.filter(b=>b.p&&!OPDRACHTEN[b.k].mun&&!OPDRACHTEN[b.k].fk);for(let n=Math.random()<.25?2:1;n>0&&L.length;n--){const b=L.splice(Math.random()*L.length|0,1)[0];b.a=1;b.p+=WAARDE.lucht.premie;}}
 // wie een machinegeweer heeft krijgt soms een bekende klus waar vijandelijke infanterie bij het wrak zit. Nooit samen met vliegtuigen
 function vijandKeus(){const w=WAARDE.vijand;if(!(U.b3||U.b4||U.mg||U.b38&&U.fk)||Math.random()>w.kans)return;const L=U.kies.filter(b=>b.p&&!b.a&&w.klussen.includes(b.k));if(L.length){const b=L[Math.random()*L.length|0];b.i=1;b.p+=w.premie;}}
-const bodGoed=()=>Array.isArray(U.kies)&&U.kies.length>0&&U.kies.every(b=>b&&OPDRACHTEN[b.k]&&b.l&&b.m>0)&&!!U.kies[U.kz]&&kanKlus(U.kies[U.kz].k)&&(U.stap>=ORDE.length||U.kies[0].k===ORDE[U.stap]);
+const bodGoed=()=>Array.isArray(U.kies)&&U.kies.length>0&&U.kies.every(b=>b&&OPDRACHTEN[b.k]&&b.l&&b.m>0&&!(b.p&&OPDRACHTEN[b.k].fk))&&!!U.kies[U.kz]&&kanKlus(U.kies[U.kz].k)&&(U.stap>=ORDE.length||U.kies[0].k===ORDE[U.stap]);
 // een andere melding pakken. Staat de weg van de vorige keuze al klaar, dan wordt die vervangen
 function kiesKlus(i){if(gaT||i===U.kz)return;U.kz=i;U.volg=U.kies[i].k;bewaar();toon(420,.08,'square',.05);if(!vers){werkBord();return;}$('zwart').classList.add('aan');gaT=setTimeout(()=>{gaT=0;stand='mis';stukKlaar();stand='werk';werkBord();$('zwart').classList.remove('aan');},340);werkBord();}
 const VRIJ_={6:['best7','BERGEPANZER III'],3:['best4','BERGEPANZER IV'],9:['best10','BERGEPANZER 38'],10:['best11','2 cm GUN FOR BERGEPANZER 38']};
