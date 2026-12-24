@@ -9,7 +9,14 @@ const STIJL={
  licht:[0.3,-0.78,0.55],   // rechtsboven en iets naar de kijker toe
  randOnder:0.5,             // outline onder een vorm (helderheid t.o.v. buurpixel)
  randElders:0.32,           // outline boven/links/rechts
- scheiding:0.72             // donkere rand waar een voorste laag over een achterste valt
+ scheiding:0.72,            // donkere rand waar een voorste laag over een achterste valt
+ lijn:0                     // tekenstijl: 0 = gerasterd (Jura, Offroad), 1 = lijnstijl, .5 = zachte lijnstijl (decor)
+};
+// Lijnstijl: bijna zwarte lijnen, weinig tinten per onderdeel, lichte bovenrand, koele schaduw en warm licht.
+// Per sprite te kiezen met Sprite(W,H,{lijn}); anders geldt STIJL.lijn.
+const LIJN={
+ 1:{onder:.16,elders:.1,dik:.36,dun:.6,stappen:5,koel:1,top:1},
+ .5:{onder:.4,elders:.26,dik:.62,dun:.75,stappen:6,koel:.6,top:0}
 };
 const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
@@ -21,11 +28,11 @@ function cr(pts,closed,sub){const o=[],n=pts.length;const g=i=>closed?pts[(i+n)%
   o.push([0,1].map(j=>0.5*((2*p1[j])+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3)));}}if(!closed)o.push(pts[n-1]);return o;}
 // Rand (sel-out): elke lege pixel naast de vorm wordt een donkere versie van zijn buren.
 // px = RGBA-array (W*H*4). Geeft een nieuwe array terug.
-function rand(px,W,H){
+function rand(px,W,H,onder=STIJL.randOnder,elders=STIJL.randElders){
  const o2=new Uint8ClampedArray(px);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(px[i*4+3])continue;let s=[0,0,0],n=0,up=0;
   for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=yy*W+xx;if(px[j*4+3]>200){s[0]+=px[j*4];s[1]+=px[j*4+1];s[2]+=px[j*4+2];n++;if(dy===1)up=1;}}
-  if(n){const f=up?STIJL.randOnder:STIJL.randElders;o2[i*4]=s[0]/n*f;o2[i*4+1]=s[1]/n*f;o2[i*4+2]=s[2]/n*f+6;o2[i*4+3]=255;}}
+  if(n){const f=up?onder:elders;o2[i*4]=s[0]/n*f;o2[i*4+1]=s[1]/n*f;o2[i*4+2]=s[2]/n*f+6;o2[i*4+3]=255;}}
  return o2;
 }
 // Belichting voor een eigen normaal (nx,ny,nz; y omlaag): 0..1, met het licht uit STIJL.
@@ -47,20 +54,21 @@ function pxEll(g,cx,cy,rx,ry,style,o={}){if(rx<0.5||ry<0.5)return;g.fillStyle=st
 function pxRing(g,cx,cy,rx,ry,style){g.fillStyle=style;const n=Math.max(8,Math.ceil((rx+ry)*3.2));let px=null,py=null;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,x=Math.round(cx+Math.cos(a)*rx),y=Math.round(cy+Math.sin(a)*ry);if(x!==px||y!==py)g.fillRect(x,y,1,1);px=x;py=y;}}
 // Zachte vlek (schaduw, inkt): trapjes van harde ellipsen in plaats van een verloop.
 function pxSoft(g,cx,cy,rx,ry,rgb,a,steps=3,o={}){for(let k=0;k<steps;k++){const f=1-k/steps;pxEll(g,cx,cy,rx*f,ry*f,'rgba('+rgb.join(',')+','+(a/steps).toFixed(3)+')',o);}}
-function Sprite(W,H){
- const layers=[];
+function Sprite(W,H,opties){
+ const layers=[],Q=LIJN[opties&&opties.lijn!==undefined?opties.lijn:STIJL.lijn];
  const fill=(m,pts)=>{let y0=1e9,y1=-1e9;for(const p of pts){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);}
   for(let y=Math.max(0,Math.floor(y0));y<=Math.min(H-1,Math.ceil(y1));y++){const yc=y+0.5,xs=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];if((a[1]<=yc&&b[1]>yc)||(b[1]<=yc&&a[1]>yc))xs.push(a[0]+(yc-a[1])/(b[1]-a[1])*(b[0]-a[0]));}
    xs.sort((p,q)=>p-q);for(let i=0;i+1<xs.length;i+=2)for(let x=Math.round(xs[i]);x<Math.round(xs[i+1]);x++)if(x>=0&&x<W)m[y*W+x]=1;}};
  return {W,H,layer(o){const L={o,m:new Uint8Array(W*H)};layers.push(L);return {poly:(p,smooth=true)=>fill(L.m,smooth?cr(p,true,5):p),
    ell:(cx,cy,rx,ry)=>{const p=[];for(let i=0;i<24;i++){const a=i/24*Math.PI*2;p.push([cx+Math.cos(a)*rx,cy+Math.sin(a)*ry]);}fill(L.m,p);},mask:L.m};},
  render(opt){
-  const col=new Float32Array(W*H*3),A=new Uint8Array(W*H),own=new Int16Array(W*H).fill(-1);
+  const dikte=[],col=new Float32Array(W*H*3),A=new Uint8Array(W*H),own=new Int16Array(W*H).fill(-1);
   const Lv=STIJL.licht,ln=Math.hypot(...Lv);const LX=Lv[0]/ln,LY=Lv[1]/ln,LZ=Lv[2]/ln;
   layers.forEach((Ly,li)=>{const o=Ly.o,m=Ly.m,d=new Float32Array(W*H);
    for(let i=0;i<d.length;i++)d[i]=m[i]?1e6:0;
    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!m[i])continue;let v=d[i];if(x>0)v=Math.min(v,d[i-1]+1);else v=1;if(y>0){v=Math.min(v,d[i-W]+1);if(x>0)v=Math.min(v,d[i-W-1]+1.414);if(x<W-1)v=Math.min(v,d[i-W+1]+1.414);}else v=Math.min(v,1);d[i]=v;}
    for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){const i=y*W+x;if(!m[i])continue;let v=d[i];if(x<W-1)v=Math.min(v,d[i+1]+1);else v=Math.min(v,1);if(y<H-1){v=Math.min(v,d[i+W]+1);if(x<W-1)v=Math.min(v,d[i+W+1]+1.414);if(x>0)v=Math.min(v,d[i+W-1]+1.414);}else v=Math.min(v,1);d[i]=v;}
+   if(Q){let q=0;for(let i=0;i<d.length;i++)if(d[i]>q)q=d[i];dikte[li]=q;}
    const R=o.R||4,hh=new Float32Array(W*H);for(let i=0;i<d.length;i++){if(!m[i])continue;const q=Math.min(1,(d[i]-0.5)/R);hh[i]=Math.sqrt(Math.max(0,1-(1-q)*(1-q)));}
    const top=new Int16Array(W).fill(-1),bot=new Int16Array(W);for(let x=0;x<W;x++)for(let y=0;y<H;y++)if(m[y*W+x]){if(top[x]<0)top[x]=y;bot[x]=y;}
    const H_=(x,y)=>(x<0||y<0||x>=W||y>=H)?0:hh[y*W+x];
@@ -78,9 +86,11 @@ function Sprite(W,H){
     const rp=RS[ri];let lum=(o.amb||0.22)+(1-(o.amb||0.22))*dif;
     if(o.pat)lum+=o.pat(x,y,t,d[i])||0;
     lum=cl(lum,0,0.999);let p=lum*(rp.length-1)+spec*(rp.length);const lv=Math.floor(p),fr=p-lv;
-    const idx=cl(lv+(fr>0.5+(thr-0.5)*0.6?1:0),0,rp.length-1);
+    let idx=cl(lv+(fr>0.5+(thr-0.5)*0.6?1:0),0,rp.length-1);
+    if(Q){const N=rp.length-1,S=Math.min(N,Q.stappen);let q=Math.round(Math.min(1,p/N*1.06)*S);if(Q.top&&dikte[li]>1.5&&q<S&&dif>.3&&!(y>0&&m[i-W]))q++;idx=cl(Math.round(q/S*N),0,N);}
     let c=rp[o.ipat?cl(idx+(o.ipat(x,y,t,d[i])||0),0,rp.length-1):idx];
     if(o.rays){const a=Math.atan2(y+0.5-o.rays[1],x+0.5-o.rays[0]);if(((Math.floor(a*o.rays[2]+100))&1)===0&&d[i]>1.1)c=c.map(v=>v*0.82);}
+    if(Q){const u=idx/Math.max(1,rp.length-1),k=Q.koel;c=u<.45?[c[0]*(1-k*(.2-u*.44)),c[1]*(1-k*(.18-u*.4)),c[2]*(1-k*(.04-u*.09))+k*4*(1-u/.45)]:[c[0]*(1+k*.03),c[1]*(1+k*.01),c[2]*(1-k*.04)];}
     const al=o.alpha||1,k3=i*3;
     if(A[i]&&al<1){for(let j=0;j<3;j++)col[k3+j]=col[k3+j]*(1-al)+c[j]*al;}else{for(let j=0;j<3;j++)col[k3+j]=c[j];}
     A[i]=A[i]?255:Math.round(al*255);own[i]=li;}
@@ -88,9 +98,14 @@ function Sprite(W,H){
   // internal separation: pixels of a front layer bordering a lower layer pixel below/behind get darkened rim
   const out=new Uint8ClampedArray(W*H*4);
   for(let i=0;i<W*H;i++){out[i*4]=col[i*3];out[i*4+1]=col[i*3+1];out[i*4+2]=col[i*3+2];out[i*4+3]=A[i];}
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(own[i]<0)continue;const li=own[i];const o=layers[li].o;if(!o.sep)continue;
+  // lijnstijl: de lijn valt op de achterste laag, zodat het voorste onderdeel even groot blijft; dunne onderdelen krijgen een zachtere lijn
+  if(Q){const L=new Float32Array(W*H).fill(1);
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,li=own[i];if(li<0||!layers[li].o.sep)continue;const f=dikte[li]>2.5?Q.dik:Q.dun;
+    for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=yy*W+xx;if(own[j]>=0&&own[j]<li&&!layers[li].m[j])L[j]=Math.min(L[j],f);}}
+   for(let i=0;i<W*H;i++)if(L[i]<1)for(let c=0;c<3;c++)out[i*4+c]*=L[i];
+  }else for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(own[i]<0)continue;const li=own[i];const o=layers[li].o;if(!o.sep)continue;
    const nb=[[0,1],[1,0],[-1,0],[0,-1]];for(const [dx,dy] of nb){const j=(y+dy)*W+(x+dx);if(x+dx<0||y+dy<0||x+dx>=W||y+dy>=H)continue;if(own[j]>=0&&own[j]<li&&!layers[li].m[j]){for(let c=0;c<3;c++)out[i*4+c]*=STIJL.scheiding;break;}}}
-  return img(opt&&opt.rand===false?out:rand(out,W,H),W,H);
+  return img(opt&&opt.rand===false?out:Q?rand(out,W,H,Q.onder,Q.elders):rand(out,W,H),W,H);
  }};
 }
 function eye(img,cx,cy,r,iris,pup){ // r in px
