@@ -118,5 +118,16 @@ function eye(img,cx,cy,r,iris,pup){ // r in px
 }
 function line(img,pts,c,a){for(let i=0;i<pts.length-1;i++){const p=pts[i],q=pts[i+1],n=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])));for(let s=0;s<n;s++){const t=s/n;img.put(p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,c,a);}}}
 function darken(img,x,y,f){const g=img.get(x,y);if(!g[3])return;img.put(x,y,[g[0]*f,g[1]*f,g[2]*f]);}
-window.Pixelkit={STIJL,rand,licht,img,kleuren,palet,pxEll,pxRing,pxSoft,BAY,hx,cl,h2,ramp,cr,Sprite,eye,line,darken};
+// Effen vlakken voor de verte: een groot, rondlopend veld met vaste tinten, zonder raster. Vormen zetten een tint (kleur() geeft het nummer),
+// opruim() laat losse pixels opgaan in hun omgeving en naar(z) zet het veld over met z.zet(x,y,kleur).
+function Vlak(W,H){
+ const V=new Int16Array(W*H).fill(-1),K=[],i_=(x,y)=>y*W+((x%W)+W)%W;
+ return {W,H,kleur(k){K.push(k);return K.length-1;},
+  zet(x,y,n){x|=0;y|=0;if(y>=0&&y<H)V[i_(x,y)]=n;},
+  lees(x,y){return y<0||y>=H?-1:V[i_(x|0,y|0)];},
+  opruim(n=2){for(let k=0;k<n;k++){const O=V.slice();for(let y=1;y<H-1;y++)for(let x=0;x<W;x++){const i=y*W+x,q=O[i],a=O[x<W-1?i+1:i+1-W],b=O[x?i-1:i-1+W],c=O[i-W],d=O[i+W];
+   if(a===q||b===q||c===q||d===q)continue;const vol=(a>=0)+(b>=0)+(c>=0)+(d>=0);if(q>=0&&vol&&vol<3)continue;V[i]=a===b||a===c||a===d?a:b===c||b===d?b:c===d?c:a;}}},
+  naar(z){for(let y=0;y<H;y++)for(let x=0;x<W;x++){const q=V[y*W+x];if(q>=0)z.zet(x,y,K[q]);}}};
+}
+window.Pixelkit={Vlak,STIJL,rand,licht,img,kleuren,palet,pxEll,pxRing,pxSoft,BAY,hx,cl,h2,ramp,cr,Sprite,eye,line,darken};
 })();
